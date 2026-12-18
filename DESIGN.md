@@ -1,0 +1,97 @@
+# Sleeping Bag Share: design
+
+An addon for World of Warcraft: Forever that sells rests on your Cozy Sleeping Bag at a fire: it advertises, takes
+payment by trade, invites the buyer to your party so they can use the bag, removes them once they have the buff, and
+alerts you when someone talks to you.
+
+Tags as in `usshadowop/wow_addon_notes` (README, "Confidence tags"): **[doc]** Blizzard's API documentation on the
+`forever` branch of `Gethe/wow-ui-source`, **[unverified]** believed but not checked in game.
+
+## How the sleeping bag works (what the design rests on)
+
+All of this comes from Forever player guides, not the game, so it is **[unverified]** until seen in game:
+
+- **Party members can rest on your bag** and get the same buff. Guides say nothing about raids or strangers, so the
+  addon sells a party spot. A party is 5, so **4 buyers at a time**.
+- **Placing it** ("Unroll Bag") is a 15 second cast that damage interrupts. Not usable in cities or inns, nor while
+  mounted. Nothing says a campfire is required; a fire is just the usual place.
+- **It stays on the ground about 20 minutes, and the item has a 1 hour cooldown.** So one bag sells for about
+  20 minutes in each hour, not non-stop.
+- **The buff (Well-Rested)** gains one stack per minute of rest, up to 3 stacks (+3% experience from kills and
+  quests), lasting about 2 hours and kept through death. **A buyer is maxed after about 3 minutes.**
+
+Sources: [raiddex camping guide](https://raiddex.com/en/wow-forever/guides/camping-guide),
+[endgametools](https://endgametools.com/en/wow-forever/news/wow-forever-professions-camping),
+[epiccarry](https://epiccarry.com/blogs/rested-xp-wow-forever-guide/),
+[gamerguru](https://gamerguru.net/pc-games/wow-forever-sleeping-bag-not-working).
+
+## What the API lets an addon do on its own
+
+| Step | Call | Automatic? |
+|---|---|---|
+| Say / yell the advert | `C_ChatInfo.SendChatMessage` | **No.** `HasRestrictions` [doc]: needs a key press, click or wheel tick. From a timer it does nothing. |
+| Invite the buyer | `C_PartyInfo.InviteUnit` | **Yes**, no restriction [doc]. Not yet seen working in game. |
+| Remove the buyer | `C_PartyInfo.UninviteUnit` | **No.** `HasRestrictions` [doc]. |
+| Accept the trade | `AcceptTrade` | **Assume no.** The game's Trade button calls it [source]; it is not in the generated docs, and on the modern client it needs a click [unverified for Forever]. |
+| Read the trade | `GetTargetTradeMoney`, `GetTradeTargetItemInfo`, `TRADE_SHOW`, `TRADE_ACCEPT_UPDATE`, `TRADE_CLOSED` | Yes (events and reads). |
+| Watch chat | `CHAT_MSG_SAY`, `CHAT_MSG_YELL`, `CHAT_MSG_WHISPER` | Yes. |
+| Alert sound | `PlaySound(SOUNDKIT.PVP_THROUGH_QUEUE)` (8459, the battleground "ready" sound) [source] | Yes. |
+| Count the party | `GetNumGroupMembers`, `GROUP_ROSTER_UPDATE`, `UnitIsGroupLeader` | Yes. |
+| Place the bag | using the item | **No.** Item use is protected; you click it. |
+
+## Can it all run from scrolling? Mostly, yes
+
+The addon decides everything itself and keeps a **queue of the next action that needs a hardware event** (advert,
+accept trade, remove a buyer). While selling, the mouse wheel is bound (override binding, as in the quick start's
+section 4) to a hidden button; **each wheel tick does the one action at the front of the queue**, or nothing if
+nothing is due. So you sit at the fire scrolling now and then, and every say, yell, accept and kick happens on a
+tick. Invites go out with no tick at all.
+
+- One action per tick, so a burst of ticks never sends several adverts at once.
+- The wheel binding is only on while selling (and never in combat); camera zoom comes back when you stop. A
+  keybind does the same thing for those who prefer a key.
+- A status line shows what the next tick will do ("Next: yell advert", "Next: accept trade from Bob (30s)",
+  "Next: remove Bob (maxed)"), so a tick is never a surprise.
+- **No auto-clickers or hardware repeaters to drive the wheel.** That is botting under the Terms of Service.
+
+## The flow, with the suggested changes
+
+1. **Start.** `/sbs start` (or the button) after placing the bag. The addon starts a 20 minute bag timer and a
+   1 hour cooldown timer. It refuses to start in a city or inn, and checks that you lead the group or are alone.
+2. **Advertise** while there is a free spot (party under 5) and the bag is still down:
+   - Say about **every 60 s** and yell about **every 5 min** (settings; your 30 s / 2 min are the minimums). Your
+     30 s say and 2 min yell will draw spam reports and silences fast, and "bot" comments are exactly what you
+     want to avoid.
+   - Text (setting): `Cozy Sleeping Bag by the fire: +3% XP for 2 hours. 30s. Trade me 30s for an invite. 3 spots left.`
+     Saying the price, the buff and the spots left saves whispers.
+   - The advert becomes "due" on its timer and goes out on the next tick.
+3. **Party full** (5): stop advertising. When someone leaves or is removed, the advert is due again at once.
+4. **Trade.** On `TRADE_SHOW` the addon reads what the buyer put in:
+   - If the party is full or the bag is about to expire (under ~4 min left), the next tick cancels instead, with a
+     chat note to you.
+   - It waits **up to 30 s** for the buyer to put in **at least the price** and nothing of yours to be in the
+     window. Then the next tick accepts. If the buyer changes the money after that, the game resets both accepts,
+     and the addon checks again before accepting.
+   - After 30 s with too little money, the next tick cancels.
+5. **Invite** when the trade completes (`TRADE_CLOSED` after both accepted and your gold went up by the price):
+   automatic, no tick. If the invite fails (already in a group), print it so you can whisper or refund.
+6. **Remove.** Change: remove a buyer when they have **3 stacks of Well-Rested** (read from their buffs while in
+   range), or after **4 minutes** in the party at the latest (setting). Your 5 minutes works but wastes about 2 of
+   them, and a seat freed sooner is another sale. The removal goes out on the next tick.
+7. **Bag running out.** At 20 minutes the addon stops advertising, declines new trades, and lets current buyers
+   finish. When the 1 hour cooldown ends, it alerts you (sound and popup) to place the bag again.
+
+## Alerts
+
+- On a whisper, or a say or yell that contains "bot" (whole word, any case; keyword list is a setting), the addon
+  shows the message in a popup (sender, channel, text) and plays the PvP "ready" sound. Never the whisper sound
+  (owner rule for every addon).
+- Suggested additions: alert when a trade is accepted and the buyer is invited, when the bag is about to expire,
+  and when a buyer has been in the party 4 minutes without the buff (they may not be on the bag).
+
+## Points for the owner to check in game
+
+1. Does a party member really get Well-Rested from your bag, and does a raid member? (If raids work, 39 seats.)
+2. Is the buff's name "Well-Rested", and do its 3 stacks show on a party member's buffs?
+3. How long does the bag really stay down, and is there a range?
+4. Does `AcceptTrade` from the wheel tick work? Does `InviteUnit` from an event work with no click?
