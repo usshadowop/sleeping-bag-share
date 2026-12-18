@@ -64,7 +64,9 @@ tick. Invites go out with no tick at all.
    - Text (setting): `Cozy Sleeping Bag by the fire: +3% XP for 2 hours. 30s. Trade me 30s for an invite. 3 spots left.`
      Saying the price, the buff and the spots left saves whispers.
    - The advert becomes "due" on its timer and goes out on the next tick.
-3. **Party full** (5): stop advertising. When someone leaves or is removed, the advert is due again at once.
+3. **4 buyers at a time** (owner's call, 2026-12-18): you take one of the 5 party spots, so the addon sells at most
+   4 seats, and "spots left" in the advert is 5 minus the party size. Party full: stop advertising and cancel new
+   trades. When someone leaves or is removed, the advert is due again at once.
 4. **Trade.** On `TRADE_SHOW` the addon reads what the buyer put in:
    - If the party is full or the bag is in its last call (under 5 min left, step 7), the next tick cancels instead, with a
      chat note to you.
