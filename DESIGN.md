@@ -59,9 +59,8 @@ tick. Invites go out with no tick at all.
 1. **Start.** `/sbs start` (or the button), then place the bag; the addon starts its timers when the cast lands
    (step 7). It refuses to start in a city or inn, and checks that you lead the group or are alone.
 2. **Advertise** while there is a free spot (party under 5) and the bag is still down:
-   - Say about **every 60 s** and yell about **every 5 min** (settings; your 30 s / 2 min are the minimums). Your
-     30 s say and 2 min yell will draw spam reports and silences fast, and "bot" comments are exactly what you
-     want to avoid.
+   - Say **every 60 s** and yell **every 5 min** by default, so you don't get reported for spam (owner's call,
+     2026-12-18). Both are settings; the addon will not go below 30 s for say or 2 min for yell.
    - Text (setting): `Cozy Sleeping Bag by the fire: +3% XP for 2 hours. 30s. Trade me 30s for an invite. 3 spots left.`
      Saying the price, the buff and the spots left saves whispers.
    - The advert becomes "due" on its timer and goes out on the next tick.
