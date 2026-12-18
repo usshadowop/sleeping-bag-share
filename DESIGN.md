@@ -71,10 +71,15 @@ tick. Invites go out with no tick at all.
    - If the party is full or the bag is in its last call (under 5 min left, step 7), the next tick cancels instead, with a
      chat note to you.
    - **Every trade is checked before it is accepted** (owner's call, 2026-12-18). Accept only when all hold:
-     the buyer's money (`GetTargetTradeMoney`) is **at least the price** (30 silver, a setting), **none of your
+     the buyer's money (`GetTargetTradeMoney`) is **30 silver or more** (the price is a setting), **none of your
      items or gold** are in your side of the window (`GetTradePlayerItemInfo` empty for every slot,
      `GetPlayerTradeMoney` 0), and the buyer has accepted or the check has passed on the latest `TRADE_UPDATE`.
      Items the buyer adds are ignored (a tip), but never count toward the price.
+   - **Any amount of 30 silver or more is accepted**; more is a tip and is kept.
+   - **Too little:** if the buyer's money sits **under 30 silver for more than 2 s** (unchanged for 2 s, so it does
+     not fire while they are still typing the amount), the addon whispers them once per trade:
+     `30s to cozy up please, I'm not some cheap wh***` (text is a setting). A whisper is chat, so it goes out on
+     the next tick like every other message (section above); it is first in the queue.
    - It waits **up to 30 s** for that. Then the next tick accepts. If anything changes after that, the game resets
      both accepts, and the addon checks again before accepting.
    - After 30 s with too little money, or if any of your items are in the window, the next tick cancels, with a
