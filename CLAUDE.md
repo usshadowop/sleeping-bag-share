@@ -1,7 +1,6 @@
 # Notes for Claude sessions
 
-_Sleeping Bag Share is still at the design stage: `DESIGN.md` is the plan. There is no addon folder, `CHANGELOG.md`,
-`docs/` or test suite yet; the first chat that writes code creates them as this file describes._
+_Sleeping Bag Share: `DESIGN.md` is the plan, `SleepingBagShare/` the addon, `tests/` the headless suite._
 
 ## First: read the shared notes, and work on the latest code
 
@@ -23,7 +22,7 @@ _Sleeping Bag Share is still at the design stage: `DESIGN.md` is the plan. There
    one line each and ask which to adopt here; change nothing for them until the owner says so. Then move the
    marker (a documentation-only commit).
 
-   **Notes read up to: S24 (2026-12-18).**
+   **Notes read up to: S25 (2026-12-18).** (S25, the log window, was asked for by the owner himself.)
 
 `docs/CODE-OVERVIEW.md` maps the code (files, saved data, main flows). `docs/HANDOFF.md` is where the last chat
 left off. A chat that ends a stretch of work brings it up to date.

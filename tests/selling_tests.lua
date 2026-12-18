@@ -1,0 +1,207 @@
+local W = WOWSTUB
+local SBS = SleepingBagShare
+local S = SBS.Sell
+local db = SBS.DB()
+local function lastSent() return W.sent[#W.sent] end
+local function tick() W.wheel() end
+
+-- the main window open: awake
+SleepingBagShareMain:Show()
+W.run(0.5)
+check(SBS.awake, "the main window open wakes the addon")
+check(not SBS.Queue.bound, "the wheel is free until sharing starts")
+SBS.Main.Redraw()
+check(SleepingBagShareShareButton:GetAttribute("type") == "item", "Share my bag is a secure item button")
+check(SleepingBagShareShareButton:GetAttribute("item") == "Cozy Sleeping Bag", "it uses the Cozy Sleeping Bag")
+
+-- click Share my bag; the cast lands
+SleepingBagShareShareButton:Click()
+check(S.sharing, "the click starts sharing")
+W.run(1)
+check(SBS.Queue.bound, "the wheel is bound while sharing")
+check(S.NextAction() == nil, "no advert before the bag is down")
+W.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast-1", 12345)
+check(S.BagState() == "down", "the cast landing puts the bag down")
+SBS.Main.Redraw()
+check(SleepingBagShareShareButton:GetAttribute("type") == nil, "while sharing the button no longer uses the item")
+check(SleepingBagShareShareButton:GetText() == "Stop sharing", "and reads Stop sharing")
+
+-- adverts: yell first, then say, then nothing until the say is due again
+tick()
+check(lastSent() and lastSent().type == "YELL", "first tick yells")
+tick()
+check(lastSent().type == "SAY", "second tick says")
+check(lastSent().text:find("30s", 1, true) and lastSent().text:find("4 spots", 1, true), "the advert has the price and the spots: " .. lastSent().text)
+local n = #W.sent
+tick()
+check(#W.sent == n, "a third tick sends nothing")
+W.run(61)
+tick()
+check(#W.sent == n + 1 and lastSent().type == "SAY", "the say comes again after 60 s")
+check(not S.NextAction(), "the yell waits its 5 minutes")
+check(#W.violations == 0, "nothing restricted outside a tick")
+
+-- a trade with too little: the whisper after 2 s, then 30s or more is accepted
+W.openTrade("Bob")
+W.trade.money = 2000
+W.run(1)
+check(not S.whisper, "no whisper before the money has sat 2 s")
+W.run(1.5)
+check(S.whisper and S.whisper.to == "Bob", "too little for 2 s queues the whisper")
+tick()
+check(lastSent().type == "WHISPER" and lastSent().target == "Bob", "the tick whispers Bob")
+check(lastSent().text == db.shortWhisper, "with the owner's text")
+W.run(3)
+check(not S.whisper, "only one whisper per trade")
+local a = W.accepted
+tick()
+check(W.accepted == a, "too little is not accepted")
+W.trade.money = 3500
+W.trade.targetAccepted = true
+W.run(0.5)
+local before = db.totalEarned
+tick()
+check(W.accepted == a + 1, "30s or more is accepted on the tick")
+check(W.invites[#W.invites] == "Bob", "Bob is invited when the trade completes")
+check(db.totalEarned - before == 3500, "the tip is kept and counted: " .. tostring(db.totalEarned - before))
+check(S.buyers.Bob ~= nil, "Bob is a buyer")
+
+-- Bob joins and rests: removed 1 min after 3 stacks
+W.join("Bob")
+check(S.buyers.Bob.joinedAt, "Bob joined")
+W.auras.Bob = 1
+W.run(2)
+check(S.buyers.Bob.firstStackAt, "first stack seen")
+W.auras.Bob = 3
+W.run(2)
+check(S.buyers.Bob.maxedAt, "maxed seen")
+W.run(30)
+check(not (S.NextAction() and S.NextAction().label:find("remove")), "not removed inside the grace minute")
+W.run(31)
+local na = S.NextAction()
+check(na and na.label:find("remove Bob"), "removal due after the grace: " .. tostring(na and na.label))
+tick()
+check(W.kicks[#W.kicks] == "Bob", "the tick removes Bob")
+check(S.buyers.Bob == nil, "Bob is no longer a buyer")
+
+-- a trade with something of mine in it is cancelled
+W.openTrade("Mallory")
+W.trade.money = 5000
+W.trade.mine = true
+W.run(0.5)
+local c = W.cancels
+tick()
+check(W.cancels == c + 1, "a trade with my items in the window is cancelled")
+check(W.accepted == a + 1, "and never accepted")
+W.run(4)
+
+-- too little for 30 s is cancelled
+W.openTrade("Cheap")
+W.trade.money = 100
+W.run(10)
+tick() -- the whisper
+check(lastSent().target == "Cheap", "Cheap is whispered")
+W.run(21)
+c = W.cancels
+tick()
+check(W.cancels == c + 1, "too little after 30 s is cancelled")
+W.run(4)
+
+-- a full party stops adverts; a spot opening brings them back at once
+W.join("A"); W.join("B"); W.join("C"); W.join("D")
+check(S.Spots() == 0, "four others: no spots")
+W.run(400)
+local na2 = S.NextAction()
+check(not na2, "no advert while full: " .. tostring(na2 and na2.label))
+W.openTrade("Late")
+W.trade.money = 3000
+W.run(0.5)
+c = W.cancels
+tick()
+check(W.cancels == c + 1, "a trade while full is cancelled")
+W.run(4)
+W.leave("D")
+local na3 = S.NextAction()
+check(na3 and na3.label:find("advert"), "a spot opening makes an advert due at once")
+tick(); tick()
+W.leave("A"); W.leave("B"); W.leave("C")
+
+-- a buyer who never lies down: alert at 7 min, removed at 10
+local nSounds = #W.sounds
+S.Invite("Carl", "Carl", 3000)
+W.join("Carl")
+W.run(7 * 60 + 2)
+check(#W.sounds > nSounds and W.sounds[#W.sounds] == 8459, "an alert with the PvP ready sound at 7 min")
+check(not (S.NextAction() and S.NextAction().label:find("remove Carl")), "not removed yet at 7 min")
+W.run(3 * 60)
+-- the adverts come first in the queue only after removals
+local na4 = S.NextAction()
+check(na4 and na4.label:find("remove Carl"), "removed at 10 min: " .. tostring(na4 and na4.label))
+tick()
+check(W.kicks[#W.kicks] == "Carl", "Carl removed")
+
+-- the bag's timer: last call, gone, ready again
+db.bag = {}
+S.SetSharing(true, "test")
+W.cooldown = { start = GetTime(), duration = 3600 }
+W.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast-2", 12345)
+tick(); tick() -- the first adverts of the new bag
+local placed = db.bag.placedAt
+W.run((placed + 15 * 60) - time() + 2)
+check(S.BagState() == "lastcall", "last call 5 min before the end")
+local na5 = S.NextAction()
+check(na5 and na5.label == "last call advert", "the last call advert is due")
+tick()
+check(lastSent().text:find("closes in"), "the last call is said: " .. lastSent().text)
+W.run(70)
+check(not S.NextAction(), "no adverts in the last call")
+W.openTrade("TooLate")
+W.trade.money = 3000
+W.run(0.5)
+c = W.cancels
+tick()
+check(W.cancels == c + 1, "a trade in the last call is cancelled")
+W.run(5 * 60)
+check(S.BagState() == "gone", "the bag is gone after 20 min")
+check(not S.sharing, "sharing stops when the bag is gone")
+nSounds = #W.sounds
+check(not db.bag.readyAlerted, "no ready alert while the cooldown runs")
+SBS.Main.Redraw()
+check(SleepingBagShareShareButton:GetText():find("Bag ready in"), "the button shows the cooldown: " .. tostring(SleepingBagShareShareButton:GetText()))
+W.run(40 * 60 + 5)
+check(#W.sounds > nSounds, "the ready alert sounds when the cooldown is over")
+check(SleepingBagShareAlert:IsShown(), "the alert pops up")
+SleepingBagShareAlert:Hide()
+
+-- alerts: whispers and the word bot, never "robot"
+nSounds = #W.sounds
+W.fire("CHAT_MSG_WHISPER", "hey can I get a spot", "Zed")
+check(#W.sounds == nSounds + 1, "a whisper alerts")
+SleepingBagShareAlert:Hide()
+W.fire("CHAT_MSG_SAY", "is that guy a BOT?", "Nosy")
+check(#W.sounds == nSounds + 2, "'bot' in say alerts")
+W.fire("CHAT_MSG_YELL", "I love my robot pet", "Kid")
+check(#W.sounds == nSounds + 2, "'robot' does not")
+W.fire("CHAT_MSG_SAY", "a bot", "Jon")
+check(#W.sounds == nSounds + 2, "my own lines never alert")
+for _, s in ipairs(W.sounds) do check(s ~= SOUNDKIT.TELL_MESSAGE, "never the whisper sound") end
+
+-- the log has the money, chat out, party and bag lines
+local kinds = {}
+for _, e in ipairs(SleepingBagShareLog) do kinds[e.k] = (kinds[e.k] or 0) + 1 end
+for _, k in ipairs({ "money", "chatout", "chatin", "party", "buff", "bag", "tick", "state" }) do
+	check((kinds[k] or 0) > 0, "the log has " .. k .. " lines")
+end
+check(#W.violations == 0, "no restricted call outside a tick: " .. table.concat(W.violations, ", "))
+
+-- asleep: every window closed frees the wheel, a bound key does nothing
+S.SetSharing(true, "test")
+SleepingBagShareMain:Hide()
+SleepingBagShareLogWindow:Hide()
+W.run(1)
+check(not SBS.awake, "every window closed: asleep")
+check(not SBS.Queue.bound, "asleep frees the wheel")
+n = #W.sent
+W.press(function() SleepingBagShare_Tick() end)
+check(#W.sent == n, "a key press while asleep does nothing")
+S.SetSharing(false, "test")

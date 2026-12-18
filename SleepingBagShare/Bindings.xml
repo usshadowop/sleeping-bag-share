@@ -1,0 +1,5 @@
+<Bindings>
+	<Binding name="SLEEPINGBAGSHARE_TICK" category="ADDONS">
+		SleepingBagShare_Tick()
+	</Binding>
+</Bindings>

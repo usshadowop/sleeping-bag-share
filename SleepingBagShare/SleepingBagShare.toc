@@ -1,0 +1,19 @@
+## Interface: 16001
+## Title: Sleeping Bag Share
+## Notes: Sells rests on your Cozy Sleeping Bag: adverts, trade check, invite, kick when rested, bag timer, alerts and a log.
+## Author: Jon
+## Version: 0.1.0
+## SavedVariables: SleepingBagShareDB, SleepingBagShareLog
+## IconTexture: Interface\Icons\INV_Misc_Bag_08
+
+Core.lua
+Log.lua
+Pause.lua
+UI.lua
+Queue.lua
+Sell.lua
+Alerts.lua
+Options.lua
+Main.lua
+LogWindow.lua
+Minimap.lua

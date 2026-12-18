@@ -165,8 +165,8 @@ Built in from the start, as every addon of the owner's has them:
   window only (S7).
 - **Pause** (S13): first in the settings and `/sbs pause`: everything stops (no adverts, no trade handling, no
   wheel binding).
-- **Asleep with no window open** (S20): with the main window closed (collapsed still counts as open) the addon says
-  nothing in chat and frees the mouse wheel. So **selling runs only while the main window is open**, and Escape
+- **Asleep with no window open** (S20): with the main window and the log window closed (collapsed still counts as
+  open) the addon says nothing in chat and frees the mouse wheel. So **selling runs only while one of them is open**, and Escape
   (S21) stops selling at once. Alerts for whispers and "bot" still show while asleep.
 - **Layouts** (S14, S18): Save / Load layout by name for the four windows.
 - **Never the whisper sound** (S2); alerts use the PvP "ready" sound.
