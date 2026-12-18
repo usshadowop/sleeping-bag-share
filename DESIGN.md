@@ -56,8 +56,17 @@ tick. Invites go out with no tick at all.
 
 ## The flow, with the suggested changes
 
-1. **Start.** `/sbs start` (or the button), then place the bag; the addon starts its timers when the cast lands
-   (step 7). It refuses to start in a city or inn, and checks that you lead the group or are alone.
+1. **Start: one click on "Share my bag"** (owner's call, 2026-12-18). Minimap button, then the main window, then
+   **Share my bag**. That one click:
+   - **places the bag.** The button is a secure item button (`SecureActionButtonTemplate`, `type = "item"`, the
+     Cozy Sleeping Bag), so your click is what uses the item; an addon cannot use an item any other way. Out of
+     combat only (a secure button cannot be set up in combat), dismounted, not in a city or inn. If the bag is on
+     cooldown the button is greyed out and shows the time left.
+   - **turns on the mouse wheel** (the tick queue above) and the whole pipeline: adverts, trades, invites, kicks.
+   - The timers start when the 15 s Unroll Bag cast lands (step 7). If the cast is interrupted, nothing starts
+     and the button is ready again.
+   - It checks that you lead the group or are alone. The same button reads **Stop sharing** while selling: it frees
+     the wheel and stops adverts and trades (buyers in the party keep their timers).
 2. **Advertise** while there is a free spot (party under 5) and the bag is still down:
    - Say **every 60 s** and yell **every 5 min** by default, so you don't get reported for spam (owner's call,
      2026-12-18). Both are settings; the addon will not go below 30 s for say or 2 min for yell.
@@ -111,6 +120,27 @@ tick. Invites go out with no tick at all.
      Placing it is your click (item use is protected); the addon picks up selling by itself once the cast lands.
    - The status line always shows the bag: "Bag down, 14:32 left", "Last call, 4:10 left", "Cooldown, ready in 38:05".
 
+## Log window
+
+A pop-up log of **everything going into or out of the addon** (owner's call, 2026-12-18), opened from a button on
+the main window and `/sbs log`. One line per thing, newest at the bottom, each with the time and a kind:
+
+- **Money:** every trade (buyer, amount offered, accepted or cancelled and why), gold received, a running total
+  for the session and for all time.
+- **Chat out:** every say, yell and whisper the addon sent, with its text.
+- **Chat in:** every whisper to you, and every say or yell that set off an alert.
+- **Party:** invites sent and their result, joins, leaves, removals and why (maxed, timer, never rested).
+- **Buff:** each buyer's Well-Rested stacks as they change.
+- **Bag:** placed, last call, gone, cooldown ready.
+- **Wheel ticks:** what each tick did (or "nothing due").
+- **Problems:** a blocked action (`ADDON_ACTION_BLOCKED` / `FORBIDDEN` with the function's name), a failed
+  invite, a trade that changed after the check.
+
+Filters by kind at the top, a Clear button, and a Copy button (the lines in an edit box to select and copy).
+Kept between sessions in its own saved table (`SleepingBagShareLog`), so it can be deleted on its own, capped at
+the newest 5,000 lines (setting). The log keeps recording while the addon is asleep (S20) for the things that
+still happen then (whispers, alerts).
+
 ## Alerts
 
 - On a whisper, or a say or yell that contains "bot" (whole word, any case; keyword list is a setting), the addon
@@ -127,7 +157,7 @@ Built in from the start, as every addon of the owner's has them:
   main window, right click opens the settings. While paused it shows a red X over its icon (S23). Icon: a bedroll
   or campfire from `Interface\Icons\`.
 - **Windows:** the main window (status line: bag timer, seats, the next tick's action, the buyers with their
-  stacks and kick timers), the settings window, and the alert popup. Every window can be dragged and minimized to
+  stacks and kick timers), the settings window, the log window and the alert popup. Every window can be dragged and minimized to
   its title bar, both saved (S11); the last one clicked is in front and opaque (S12); the main window has
   Minimize all (S16); nothing runs off the screen, the settings scroll (S17); Escape closes them all (S21).
 - **Options in two places** (S5): the yellow gear by the X opens the settings window, and the same options, in
@@ -138,7 +168,7 @@ Built in from the start, as every addon of the owner's has them:
 - **Asleep with no window open** (S20): with the main window closed (collapsed still counts as open) the addon says
   nothing in chat and frees the mouse wheel. So **selling runs only while the main window is open**, and Escape
   (S21) stops selling at once. Alerts for whispers and "bot" still show while asleep.
-- **Layouts** (S14, S18): Save / Load layout by name for the three windows.
+- **Layouts** (S14, S18): Save / Load layout by name for the four windows.
 - **Never the whisper sound** (S2); alerts use the PvP "ready" sound.
 - Way of working: version bump and changelog with every change (S3), headless tests against the fake client (S4),
   GitHub is the source and the addon is copied to `G:\My Drive\Wow Add Ons\SleepingBagShare` after each commit
