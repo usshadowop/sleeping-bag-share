@@ -68,10 +68,15 @@ tick. Invites go out with no tick at all.
 4. **Trade.** On `TRADE_SHOW` the addon reads what the buyer put in:
    - If the party is full or the bag is in its last call (under 5 min left, step 7), the next tick cancels instead, with a
      chat note to you.
-   - It waits **up to 30 s** for the buyer to put in **at least the price** and nothing of yours to be in the
-     window. Then the next tick accepts. If the buyer changes the money after that, the game resets both accepts,
-     and the addon checks again before accepting.
-   - After 30 s with too little money, the next tick cancels.
+   - **Every trade is checked before it is accepted** (owner's call, 2026-12-18). Accept only when all hold:
+     the buyer's money (`GetTargetTradeMoney`) is **at least the price** (30 silver, a setting), **none of your
+     items or gold** are in your side of the window (`GetTradePlayerItemInfo` empty for every slot,
+     `GetPlayerTradeMoney` 0), and the buyer has accepted or the check has passed on the latest `TRADE_UPDATE`.
+     Items the buyer adds are ignored (a tip), but never count toward the price.
+   - It waits **up to 30 s** for that. Then the next tick accepts. If anything changes after that, the game resets
+     both accepts, and the addon checks again before accepting.
+   - After 30 s with too little money, or if any of your items are in the window, the next tick cancels, with a
+     chat note saying why.
 5. **Invite** when the trade completes (`TRADE_CLOSED` after both accepted and your gold went up by the price):
    automatic, no tick. If the invite fails (already in a group), print it so you can whisper or refund.
 6. **Remove, with a buffer for slow buyers.** The kick clock follows the buff, not the invite, so someone who
