@@ -56,8 +56,8 @@ tick. Invites go out with no tick at all.
 
 ## The flow, with the suggested changes
 
-1. **Start.** `/sbs start` (or the button) after placing the bag. The addon starts a 20 minute bag timer and a
-   1 hour cooldown timer. It refuses to start in a city or inn, and checks that you lead the group or are alone.
+1. **Start.** `/sbs start` (or the button), then place the bag; the addon starts its timers when the cast lands
+   (step 7). It refuses to start in a city or inn, and checks that you lead the group or are alone.
 2. **Advertise** while there is a free spot (party under 5) and the bag is still down:
    - Say about **every 60 s** and yell about **every 5 min** (settings; your 30 s / 2 min are the minimums). Your
      30 s say and 2 min yell will draw spam reports and silences fast, and "bot" comments are exactly what you
@@ -67,7 +67,7 @@ tick. Invites go out with no tick at all.
    - The advert becomes "due" on its timer and goes out on the next tick.
 3. **Party full** (5): stop advertising. When someone leaves or is removed, the advert is due again at once.
 4. **Trade.** On `TRADE_SHOW` the addon reads what the buyer put in:
-   - If the party is full or the bag is about to expire (under ~4 min left), the next tick cancels instead, with a
+   - If the party is full or the bag is in its last call (under 5 min left, step 7), the next tick cancels instead, with a
      chat note to you.
    - It waits **up to 30 s** for the buyer to put in **at least the price** and nothing of yours to be in the
      window. Then the next tick accepts. If the buyer changes the money after that, the game resets both accepts,
@@ -85,8 +85,20 @@ tick. Invites go out with no tick at all.
      you (popup and sound) so you can whisper them first; at 10 the next tick removes them.
    - If the bag is about to run out, nobody is kicked early; the timers above still apply.
    - Nothing is removed without a tick, so you always see "Next: remove Bob" on the status line before it happens.
-7. **Bag running out.** At 20 minutes the addon stops advertising, declines new trades, and lets current buyers
-   finish. When the 1 hour cooldown ends, it alerts you (sound and popup) to place the bag again.
+7. **Working around the bag's timer.** The bag stays down about 20 minutes and has a 1 hour cooldown, so the
+   addon sells only while a buyer can still get the full buff:
+   - **Knowing when it went down:** the addon sees you cast Unroll Bag (`UNIT_SPELLCAST_SUCCEEDED` for the player)
+     and starts the 20 minute bag timer and the 1 hour cooldown from that moment. It also reads the item's
+     cooldown (`C_Container.GetItemCooldown`), so the cooldown is right after a /reload. The bag's length is a
+     setting until it is measured in game.
+   - **Last call:** with **5 minutes left** (setting: 3 minutes to max the buff plus the grace above), it stops
+     advertising and the next trade is cancelled with a note to you. Optionally one last advert: "Last call, bag
+     closes in 5 min".
+   - **Bag gone:** at 20 minutes, selling stops. Buyers still in the party keep the timers in step 6, so nobody is
+     kicked early.
+   - **Ready again:** when the cooldown ends, a popup and the alert sound say "Sleeping bag ready: place it again".
+     Placing it is your click (item use is protected); the addon picks up selling by itself once the cast lands.
+   - The status line always shows the bag: "Bag down, 14:32 left", "Last call, 4:10 left", "Cooldown, ready in 38:05".
 
 ## Alerts
 
