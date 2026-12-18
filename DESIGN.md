@@ -119,6 +119,32 @@ tick. Invites go out with no tick at all.
 - Suggested additions: alert when a trade is accepted and the buyer is invited, when the bag is about to expire,
   and when a buyer has been in the party 4 minutes without the buff (they may not be on the bag).
 
+## Owner standards this addon follows (wow_addon_notes `STANDARDS.md`, read up to S24)
+
+Built in from the start, as every addon of the owner's has them:
+
+- **Minimap button** (S9) with a "Show minimap button" option, on by default. Left click opens or collapses the
+  main window, right click opens the settings. While paused it shows a red X over its icon (S23). Icon: a bedroll
+  or campfire from `Interface\Icons\`.
+- **Windows:** the main window (status line: bag timer, seats, the next tick's action, the buyers with their
+  stacks and kick timers), the settings window, and the alert popup. Every window can be dragged and minimized to
+  its title bar, both saved (S11); the last one clicked is in front and opaque (S12); the main window has
+  Minimize all (S16); nothing runs off the screen, the settings scroll (S17); Escape closes them all (S21).
+- **Options in two places** (S5): the yellow gear by the X opens the settings window, and the same options, in
+  the same order with a "?" by each, are under Options > AddOns. The version shows at the top of the settings
+  window only (S7).
+- **Pause** (S13): first in the settings and `/sbs pause`: everything stops (no adverts, no trade handling, no
+  wheel binding).
+- **Asleep with no window open** (S20): with the main window closed (collapsed still counts as open) the addon says
+  nothing in chat and frees the mouse wheel. So **selling runs only while the main window is open**, and Escape
+  (S21) stops selling at once. Alerts for whispers and "bot" still show while asleep.
+- **Layouts** (S14, S18): Save / Load layout by name for the three windows.
+- **Never the whisper sound** (S2); alerts use the PvP "ready" sound.
+- Way of working: version bump and changelog with every change (S3), headless tests against the fake client (S4),
+  GitHub is the source and the addon is copied to `G:\My Drive\Wow Add Ons\SleepingBagShare` after each commit
+  (S8, S24), pushed at the end of a session or when the owner says "push" (S24), and a change that alters an
+  existing feature is shown to the owner first (S22).
+
 ## Points for the owner to check in game
 
 1. Does a party member really get Well-Rested from your bag, and does a raid member? (If raids work, 39 seats.)
