@@ -75,9 +75,16 @@ tick. Invites go out with no tick at all.
    - After 30 s with too little money, the next tick cancels.
 5. **Invite** when the trade completes (`TRADE_CLOSED` after both accepted and your gold went up by the price):
    automatic, no tick. If the invite fails (already in a group), print it so you can whisper or refund.
-6. **Remove.** Change: remove a buyer when they have **3 stacks of Well-Rested** (read from their buffs while in
-   range), or after **4 minutes** in the party at the latest (setting). Your 5 minutes works but wastes about 2 of
-   them, and a seat freed sooner is another sale. The removal goes out on the next tick.
+6. **Remove, with a buffer for slow buyers.** The kick clock follows the buff, not the invite, so someone who
+   takes a while to walk over and lie down is never kicked for it:
+   - **Done:** once they have **3 stacks of Well-Rested** (read from their buffs while in range), they get a
+     **1 minute grace** (setting), then the next tick removes them.
+   - **Resting but slow:** the clock starts at their **first stack**. 5 minutes after it (setting) they are removed
+     even without 3 stacks (they got up, or the buff is not read).
+   - **Never lay down:** no stack at all **10 minutes after the invite** (setting). At 7 minutes the addon alerts
+     you (popup and sound) so you can whisper them first; at 10 the next tick removes them.
+   - If the bag is about to run out, nobody is kicked early; the timers above still apply.
+   - Nothing is removed without a tick, so you always see "Next: remove Bob" on the status line before it happens.
 7. **Bag running out.** At 20 minutes the addon stops advertising, declines new trades, and lets current buyers
    finish. When the 1 hour cooldown ends, it alerts you (sound and popup) to place the bag again.
 
