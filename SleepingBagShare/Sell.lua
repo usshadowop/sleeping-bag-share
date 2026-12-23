@@ -134,7 +134,17 @@ end)
 function S.Members() return (IsInGroup and IsInGroup()) and math.max(1, GetNumGroupMembers()) or 1 end
 function S.Spots()
 	local seats = math.min(4, math.max(0, tonumber(D().seats) or 4))
-	return math.max(0, math.min(seats, 5 - S.Members()))
+	local adjust = math.min(0, math.max(-4, math.floor(tonumber(D().spotAdjust) or 0)))
+	return math.max(0, math.min(seats, 5 - S.Members()) + adjust)
+end
+
+-- the spot counter on the main window: 0 to -4, taken off the open spots
+function S.AdjustSpots(delta)
+	local before = S.Spots()
+	D().spotAdjust = math.min(0, math.max(-4, (tonumber(D().spotAdjust) or 0) + delta))
+	SBS.Log("state", "spot counter " .. D().spotAdjust .. ": " .. S.Spots() .. " open spots")
+	if before == 0 and S.Spots() > 0 then S.nextSay = 0 end
+	if SBS.Settings and SBS.Settings.Refresh then SBS.Settings.Refresh() end
 end
 
 local function Short(name) return name and (name:match("^([^%-]+)") or name) end

@@ -1,8 +1,17 @@
 # Changelog
 
-## 0.3.0 (2026-12-23)
+## 0.4.0 (2026-12-23)
 
 Build: newest on main, https://github.com/usshadowop/sleeping-bag-share/archive/refs/heads/main.zip
+
+- **Spot counter:** "Spots: N" on the main window with - and + beside it. Each - takes one spot off what the addon
+  counts and advertises (down to -4, never under 0 spots), + gives it back. Use it for a friend about to join, or to
+  sell fewer seats. Also a setting, "Spot counter", under Selling. It is saved, so set it back to 0 when done.
+- Not tested in game. Saved settings: one new setting.
+
+## 0.3.0 (2026-12-23)
+
+Build: https://github.com/usshadowop/sleeping-bag-share/archive/c17373b.zip
 
 - **Two comeback buttons** at the bottom of the main window. **Same as mage** says "How is this different than
   Mages charging for free ports and water?" and **Win win win** says the win win win line, both in /say, the moment

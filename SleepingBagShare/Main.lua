@@ -44,7 +44,9 @@ function M.Redraw()
 	end
 	local action = S.NextAction()
 	lines[1]:SetText(bagText)
-	lines[2]:SetText((S.sharing and "|cff00ff00Sharing|r" or "Not sharing") .. "   Free spots: " .. S.Spots() .. "   Price: " .. SBS.Money(SBS.Price()))
+	lines[2]:SetText((S.sharing and "|cff00ff00Sharing|r" or "Not sharing") .. "   Price: " .. SBS.Money(SBS.Price()))
+	local adj = tonumber(d.spotAdjust) or 0
+	M.spotText:SetText("Spots: " .. S.Spots() .. (adj ~= 0 and (" (" .. adj .. ")") or ""))
 	lines[3]:SetText("Next tick: " .. (action and ("|cffffff00" .. action.label .. "|r") or "nothing due") .. (SBS.Queue.bound and "" or "  (wheel off)"))
 	lines[4]:SetText("Earned: " .. SBS.Money(SBS.sessionEarned) .. " this session, " .. SBS.Money(d.totalEarned or 0) .. " in all")
 	local i = 0
@@ -98,6 +100,15 @@ table.insert(SBS.OnLogin, function()
 		fs:SetPoint("TOPLEFT", 10, -42 - (i - 1) * 16); fs:SetPoint("RIGHT", -10, 0); fs:SetJustifyH("LEFT")
 		lines[i] = fs
 	end
+	-- the spot counter: - takes a spot off what is counted and advertised, + gives it back (0 to -4)
+	local spotText = win.body:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	spotText:SetPoint("TOPRIGHT", -62, -58)
+	M.spotText = spotText
+	local minus = SBS.UI.Button(win.body, "-", 22, function() SBS.Asked(); S.AdjustSpots(-1); M.Redraw() end, "One spot fewer counted and advertised (down to -4).")
+	minus:SetPoint("LEFT", spotText, "RIGHT", 6, 0)
+	local plus = SBS.UI.Button(win.body, "+", 22, function() SBS.Asked(); S.AdjustSpots(1); M.Redraw() end, "Give a spot back (up to 0).")
+	plus:SetPoint("LEFT", minus, "RIGHT", 2, 0)
+	M.spotMinus, M.spotPlus = minus, plus
 	local head = win.body:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 	head:SetPoint("TOPLEFT", 10, -112); head:SetText("Buyers")
 	buyerLines = {}

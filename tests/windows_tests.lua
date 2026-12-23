@@ -43,6 +43,18 @@ W.press(function() SBS.Main.replies[2]:Click() end)
 check(W.sent[#W.sent].text:find("win win win"), "Win win win says its line")
 check(#W.violations == 0, "the clicks are the hardware event")
 
+-- the spot counter
+local S = SBS.Sell
+local full = S.Spots()
+SBS.Main.spotMinus:Click()
+check(S.Spots() == full - 1 and SBS.DB().spotAdjust == -1, "- takes a spot off")
+SBS.Main.spotMinus:Click()
+check(S.Spots() == full - 2, "-2 takes two")
+for _ = 1, 6 do SBS.Main.spotMinus:Click() end
+check(SBS.DB().spotAdjust == -4 and S.Spots() == 0, "it stops at -4, and spots never go under 0")
+for _ = 1, 6 do SBS.Main.spotPlus:Click() end
+check(SBS.DB().spotAdjust == 0 and S.Spots() == full, "+ gives them back, up to 0")
+
 -- settings: both places are built from one list, Pause first
 check(SBS.Settings.LIST[2].key == "paused", "Pause is the first option")
 local hasMinimap = false

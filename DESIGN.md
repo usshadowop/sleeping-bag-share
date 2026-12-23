@@ -79,6 +79,8 @@ tick. Invites go out with no tick at all.
 3. **4 buyers at a time** (owner's call, 2026-12-18): you take one of the 5 party spots, so the addon sells at most
    4 seats, and "spots left" in the advert is 5 minus the party size. Party full: stop advertising and cancel new
    trades. When someone leaves or is removed, the advert is due again at once.
+   **Spot counter** (owner's call, 2026-12-23): - and + by "Spots" on the main window take 0 to 4 spots off what is
+   counted and advertised (e.g. -1 for a friend about to join).
 4. **Trade.** On `TRADE_SHOW` the addon reads what the buyer put in:
    - If the party is full or the bag is in its last call (under 5 min left, step 7), the next tick cancels instead, with a
      chat note to you.

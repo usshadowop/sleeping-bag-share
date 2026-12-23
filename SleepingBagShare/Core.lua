@@ -20,6 +20,7 @@ SBS.DEFAULTS = {
 	-- selling
 	priceSilver = 30,
 	seats = 4,
+	spotAdjust = 0,
 	tradeWait = 30,
 	shortDelay = 2,
 	shortWhisper = "30s to cozy up please, I'm not some cheap wh***",
