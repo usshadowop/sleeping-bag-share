@@ -1,8 +1,20 @@
 # Changelog
 
-## 0.6.0 (2026-12-23)
+## 0.7.0 (2026-12-23)
 
 Build: newest on main, https://github.com/usshadowop/sleeping-bag-share/archive/refs/heads/main.zip
+
+- **A PvP flagged buyer in the party** (invited, then found flagged, or flagged later) is whispered "Sorry for some
+  reason being pvp flagged blocks sleeping bag shares with non pvp flagged players" on the next tick, and removed on
+  the one after. They will usually have paid already: the log says who, for a refund if you want.
+- **Changed: the PvP whisper text** is now your line, for trades too (a saved 0.6.0 text is replaced; one you
+  edited yourself is kept).
+- Not tested in game. An invite still on its way cannot be checked: the flag can be read only once they are in
+  the party (or in the trade window).
+
+## 0.6.0 (2026-12-23)
+
+Build: https://github.com/usshadowop/sleeping-bag-share/archive/ec80e10.zip
 
 - **PvP flagged buyers are turned away before they pay.** While the trade is open the addon checks whether the
   buyer is PvP flagged (or free-for-all); if so, the next tick whispers them why and the one after cancels the trade,

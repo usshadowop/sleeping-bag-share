@@ -115,7 +115,7 @@ W.trade.pvp = true
 W.trade.money = 3000
 W.run(0.5)
 tick()
-check(lastSent().type == "WHISPER" and lastSent().target == "Flagged" and lastSent().text:find("PvP flagged"), "a flagged buyer is told why")
+check(lastSent().type == "WHISPER" and lastSent().target == "Flagged" and lastSent().text:find("pvp flagged"), "a flagged buyer is told why")
 c = W.cancels
 local acc = W.accepted
 tick()
@@ -130,6 +130,18 @@ W.run(0.3)
 tick(); tick()
 check(W.accepted == acc, "a flag that comes on mid-trade is caught")
 W.run(4)
+
+-- a buyer flagged once in the party: whispered, then removed
+S.Invite("Flaggy", "Flaggy", 3000)
+W.join("Flaggy")
+W.pvp = { Flaggy = true }
+W.run(1.5)
+tick()
+check(lastSent().target == "Flaggy" and lastSent().text == db.pvpWhisper, "a flagged party member is whispered Jon's line")
+check(db.pvpWhisper:find("blocks sleeping bag shares"), "the whisper is the owner's text")
+tick()
+check(W.kicks[#W.kicks] == "Flaggy", "and removed on the next tick")
+W.pvp = {}
 
 -- too little for 30 s is cancelled
 W.openTrade("Cheap")

@@ -90,6 +90,8 @@ tick. Invites go out with no tick at all.
    - **No PvP flagged buyers** (owner's call, 2026-12-23: flagged players cannot share the bag): `UnitIsPVP("NPC")`
      (and free-for-all) is read while the trade is open, so a flagged buyer is whispered why and cancelled before
      paying. `UnitIsPVP` can be secret for some units [doc]; then the addon cannot tell, and logs it.
+     A buyer found flagged once in the party is whispered "Sorry for some reason being pvp flagged blocks sleeping
+     bag shares with non pvp flagged players" and removed (two ticks). An invite on its way cannot be checked.
    - **Every trade is checked before it is accepted** (owner's call, 2026-12-18). Accept only when all hold:
      the buyer's money (`GetTargetTradeMoney`) is **30 silver or more** (the price is a setting), **none of your
      items or gold** are in your side of the window (`GetTradePlayerItemInfo` empty for every slot,

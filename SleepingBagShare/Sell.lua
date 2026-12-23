@@ -352,6 +352,7 @@ end)
 function S.KickReason(name, b)
 	if not b.joinedAt and not b.invitedAt then return nil end
 	local t, d = now(), D()
+	if b.pvp then return "PvP flagged" end
 	if b.maxedAt and t - b.maxedAt >= d.graceMinutes * 60 then return "maxed" end
 	if b.firstStackAt and t - b.firstStackAt >= d.restedMinutes * 60 then return d.restedMinutes .. " min since the first stack" end
 	if not b.firstStackAt and t - b.invitedAt >= d.neverRestedMinutes * 60 then return "never lay down in " .. d.neverRestedMinutes .. " min" end
@@ -364,6 +365,14 @@ SBS.Every(1, function()
 		local unit = S.UnitFor(name)
 		if unit then
 			if not b.joinedAt then b.joinedAt = t end
+			-- a buyer who is (or becomes) PvP flagged cannot share the bag: whisper, then remove (owner, 2026-12-23)
+			if D().refusePvp and not b.pvp then
+				local flagged = UnitIsPVP(unit)
+				if SBS.Accessible(flagged) and flagged then
+					b.pvp, b.pvpWhisperDue = true, D().pvpWhisper ~= ""
+					SBS.Log("party", name .. " is PvP flagged: whisper, then removed")
+				end
+			end
 			local stacks = S.Stacks(unit)
 			if stacks ~= (b.stacks or 0) then
 				SBS.Log("buff", name .. ": " .. D().buffName .. " " .. stacks)
@@ -461,6 +470,14 @@ function S.NextAction()
 				CancelTrade()
 				tr.closed = GetTime()
 				SBS.Log("money", "cancelled trade with " .. tr.who .. ": " .. why)
+			end }
+		end
+	end
+	for name, b in pairs(S.buyers) do
+		if b.pvpWhisperDue then
+			return { label = "whisper " .. name .. " (PvP flagged)", run = function()
+				b.pvpWhisperDue = false
+				SBS.Send(d.pvpWhisper, "WHISPER", b.full or name)
 			end }
 		end
 	end

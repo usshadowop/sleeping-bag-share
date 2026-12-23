@@ -24,7 +24,7 @@ SBS.DEFAULTS = {
 	tradeWait = 30,
 	shortDelay = 2,
 	refusePvp = true,
-	pvpWhisper = "Sorry, you are PvP flagged and flagged players cannot share my bag. Unflag and trade me again!",
+	pvpWhisper = "Sorry for some reason being pvp flagged blocks sleeping bag shares with non pvp flagged players",
 	shortWhisper = "30s to cozy up please, I'm not some cheap wh***",
 	-- adverts
 	saySeconds = 60,
@@ -154,6 +154,7 @@ SBS.On("ADDON_LOADED", function(name)
 	db = SleepingBagShareDB
 	FillDefaults(db, SBS.DEFAULTS)
 	db.settingsVersion = db.settingsVersion or 1
+	if db.pvpWhisper == "Sorry, you are PvP flagged and flagged players cannot share my bag. Unflag and trade me again!" then db.pvpWhisper = SBS.DEFAULTS.pvpWhisper end -- 0.6.0's text, replaced by the owner's
 	SleepingBagShareLog = SleepingBagShareLog or {}
 	if SBS.OnLoaded then for _, fn in ipairs(SBS.OnLoaded) do fn(db) end end
 end)
