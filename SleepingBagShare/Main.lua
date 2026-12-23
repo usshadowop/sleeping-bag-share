@@ -33,6 +33,7 @@ function M.Redraw()
 		share:SetAttribute("item", item)
 		if enabled then share:Enable() else share:Disable() end
 	end
+	for i, b in ipairs(M.replies) do b:SetText(d["reply" .. i .. "Label"]) end
 	local state, left = S.BagState()
 	local bagText
 	if state == "down" then bagText = "Bag down, " .. SBS.Clock(left) .. " left"
@@ -63,7 +64,7 @@ function M.Redraw()
 end
 
 table.insert(SBS.OnLogin, function()
-	win = SBS.UI.NewWindow("main", "SleepingBagShareMain", SBS.TITLE, 330, 250,
+	win = SBS.UI.NewWindow("main", "SleepingBagShareMain", SBS.TITLE, 330, 260,
 		{ secure = true, cog = function() SBS.Settings.Toggle() end })
 	M.window = win
 	-- Minimize all (S16): gold, 20 px left of the window's own minimize button
@@ -107,6 +108,21 @@ table.insert(SBS.OnLogin, function()
 	end
 	local logButton = SBS.UI.Button(win.body, "Log", 70, function() SBS.LogWindow.Toggle() end, "Everything the addon did and everything that came in or went out.")
 	logButton:SetPoint("BOTTOMRIGHT", -8, 4)
+	-- the comeback buttons: your click is the hardware event, so the line goes out at once in /say
+	M.replies = {}
+	for i = 1, 2 do
+		local b = SBS.UI.Button(win.body, "", 110, function()
+			SBS.Asked()
+			SBS.Send(SBS.DB()["reply" .. i .. "Text"], "SAY")
+		end)
+		b:SetPoint("BOTTOMLEFT", 8 + (i - 1) * 116, 4)
+		b:SetScript("OnEnter", function(self)
+			GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(SBS.DB()["reply" .. i .. "Label"], 1, 1, 1)
+			GameTooltip:AddLine("/say " .. SBS.DB()["reply" .. i .. "Text"], nil, nil, nil, true); GameTooltip:Show()
+		end)
+		b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		M.replies[i] = b
+	end
 
 	SBS.UI.OnShow(win, function() M.Redraw() end)
 	SBS.UI.Restore(win)

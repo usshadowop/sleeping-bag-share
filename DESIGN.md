@@ -123,6 +123,13 @@ tick. Invites go out with no tick at all.
      Placing it is your click (item use is protected); the addon picks up selling by itself once the cast lands.
    - The status line always shows the bag: "Bag down, 14:32 left", "Last call, 4:10 left", "Cooldown, ready in 38:05".
 
+## Comeback buttons
+
+Two buttons at the bottom of the main window (owner's call, 2026-12-23), each saying its line in /say on a click:
+**Same as mage** ("How is this different than Mages charging for free ports and water?") and **Win win win**
+("Worst case scenario someone gets mad and starts offering a bag for free so its a win win win, more bags, I get
+paid sometimes, and someone gets to feel good about undercutting me."). Names and lines are settings.
+
 ## Log window
 
 A pop-up log of **everything going into or out of the addon** (owner's call, 2026-12-18), opened from a button on

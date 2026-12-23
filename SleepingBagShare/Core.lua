@@ -30,6 +30,11 @@ SBS.DEFAULTS = {
 	sayText = "Cozy Sleeping Bag by the fire: +3% XP for 2 hours. Trade me {price} for an invite. {spots} spots left.",
 	yellText = "Sleeping bag rest for sale at my fire: +3% XP for 2 hours, {price}. Trade me for an invite!",
 	lastCallText = "Last call: my sleeping bag closes in {minutes} min.",
+	-- the two comeback buttons on the main window, said in /say on a click
+	reply1Label = "Same as mage",
+	reply1Text = "How is this different than Mages charging for free ports and water?",
+	reply2Label = "Win win win",
+	reply2Text = "Worst case scenario someone gets mad and starts offering a bag for free so its a win win win, more bags, I get paid sometimes, and someone gets to feel good about undercutting me.",
 	-- removing buyers
 	buffName = "Well-Rested",
 	maxStacks = 3,

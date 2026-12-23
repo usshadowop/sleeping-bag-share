@@ -1,8 +1,18 @@
 # Changelog
 
-## 0.2.0 (2026-12-23)
+## 0.3.0 (2026-12-23)
 
 Build: newest on main, https://github.com/usshadowop/sleeping-bag-share/archive/refs/heads/main.zip
+
+- **Two comeback buttons** at the bottom of the main window. **Same as mage** says "How is this different than
+  Mages charging for free ports and water?" and **Win win win** says the win win win line, both in /say, the moment
+  you click (your click is what lets it speak). Names and lines are settings under "Comeback buttons"; hover a
+  button to see its line. Every line goes in the log.
+- Not tested in game. Saved settings: four new settings.
+
+## 0.2.0 (2026-12-23)
+
+Build: https://github.com/usshadowop/sleeping-bag-share/archive/0eac453.zip
 
 - **Stand up after placing the bag** (new option, on): the first scroll tick after the bag goes down makes you
   stand (the /stand emote), before any advert, so people at the fire can see you. The game does not let an addon

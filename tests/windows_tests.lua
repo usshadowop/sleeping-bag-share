@@ -34,6 +34,15 @@ check(not SBS.awake and not SBS.Queue.bound, "paused: asleep, no wheel")
 SBS.SetPaused(false, true)
 check(not SleepingBagShareMinimapButton.x1:IsShown(), "the X goes when resumed")
 
+-- the comeback buttons say their lines in /say on a click
+SleepingBagShareMain:Show(); W.run(0.6)
+check(SBS.Main.replies[1]:GetText() == "Same as mage" and SBS.Main.replies[2]:GetText() == "Win win win", "the two buttons have their names")
+W.press(function() SBS.Main.replies[1]:Click() end)
+check(W.sent[#W.sent].type == "SAY" and W.sent[#W.sent].text:find("Mages charging"), "Same as mage says its line")
+W.press(function() SBS.Main.replies[2]:Click() end)
+check(W.sent[#W.sent].text:find("win win win"), "Win win win says its line")
+check(#W.violations == 0, "the clicks are the hardware event")
+
 -- settings: both places are built from one list, Pause first
 check(SBS.Settings.LIST[2].key == "paused", "Pause is the first option")
 local hasMinimap = false
