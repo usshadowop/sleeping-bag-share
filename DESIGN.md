@@ -92,6 +92,9 @@ tick. Invites go out with no tick at all.
      paying. `UnitIsPVP` can be secret for some units [doc]; then the addon cannot tell, and logs it.
      A buyer found flagged once in the party is whispered "Sorry for some reason being pvp flagged blocks sleeping
      bag shares with non pvp flagged players" and removed (two ticks). An invite on its way cannot be checked.
+     Never money from, or an invite for, a flagged player (owner, 2026-12-23): accept only after the buyer has clicked
+     Trade (so the trade completes on our accept), the flag read again right before; an unreadable flag cancels; a
+     last look by name (target, mouseover, focus, nameplates) before the invite.
    - **Every trade is checked before it is accepted** (owner's call, 2026-12-18). Accept only when all hold:
      the buyer's money (`GetTargetTradeMoney`) is **30 silver or more** (the price is a setting), **none of your
      items or gold** are in your side of the window (`GetTradePlayerItemInfo` empty for every slot,
@@ -129,7 +132,7 @@ tick. Invites go out with no tick at all.
      closes in 5 min".
    - **Bag gone:** at 20 minutes, selling stops. Buyers still in the party keep the timers in step 6, so nobody is
      kicked early.
-   - **Ready again:** when the cooldown ends, a popup and the alert sound say "Sleeping bag ready: place it again".
+   - **Ready again** (whenever the addon is on, however the bag was placed, after a /reload too): when the cooldown ends, a popup and the alert sound say "Sleeping bag ready: place it again".
      Placing it is your click (item use is protected); the addon picks up selling by itself once the cast lands.
    - The status line always shows the bag: "Bag down, 14:32 left", "Last call, 4:10 left", "Cooldown, ready in 38:05".
 

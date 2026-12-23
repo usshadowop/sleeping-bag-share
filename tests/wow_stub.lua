@@ -184,6 +184,7 @@ function UnitExists(unit) return UnitName(unit) ~= nil end
 DEMON = "Demon"
 function UnitIsPVP(unit) if unit == "NPC" then return W.trade and W.trade.pvp or false end W.pvp = W.pvp or {}; return W.pvp[UnitName(unit) or ""] or false end
 function UnitIsPVPFreeForAll() return false end
+function issecretvalue(v) return v == "secret" end
 function UnitCreatureType(unit) if unit == "pet" and W.pet then return W.pet.kind end end
 function IsInGroup() return #W.party > 0 end
 function GetNumGroupMembers() return #W.party > 0 and (#W.party + 1) or 0 end
@@ -219,6 +220,10 @@ function GetMoney() return W.money end
 function W.openTrade(who)
 	W.trade = { who = who, money = 0, mine = false, targetAccepted = false }
 	W.fire("TRADE_SHOW")
+end
+function W.buyerAccepts()
+	W.trade.targetAccepted = true
+	W.fire("TRADE_ACCEPT_UPDATE", 0, 1)
 end
 function GetTargetTradeMoney() return W.trade and W.trade.money or 0 end
 function GetPlayerTradeMoney() return 0 end

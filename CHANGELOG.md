@@ -1,8 +1,27 @@
 # Changelog
 
-## 0.7.0 (2026-12-23)
+## 0.8.0 (2026-12-23)
 
 Build: newest on main, https://github.com/usshadowop/sleeping-bag-share/archive/refs/heads/main.zip
+
+No money from, and no invite for, a PvP flagged player (your call), and the bag-ready alert whenever the addon is on.
+
+- **Changed: the addon accepts a trade only after the buyer has clicked Trade.** Then the trade completes the
+  moment you accept, and the PvP flag is read again right before, so nobody can flag between your accept and the
+  money. A buyer who never clicks Trade is cancelled after 30 s. Setting "Accept only after the buyer clicks Trade"
+  (on).
+- **Changed: a buyer whose PvP flag cannot be read is cancelled**, never charged.
+- **Before each invite** the addon looks for the buyer as your target, mouseover, focus or a nameplate; if they are
+  flagged by then, no invite, a whisper, and an alert to refund them (they could only have flagged in the split
+  second after the trade).
+- **Bag ready alert, always:** whenever the bag's cooldown runs out while the addon is on (not paused), you get the
+  popup and sound, whether you placed it with Share my bag or by hand, and after a /reload too.
+- **Changed: placing the bag by hand no longer starts selling**; only Share my bag does. The bag timers still run.
+- Not tested in game. Saved settings: one new.
+
+## 0.7.0 (2026-12-23)
+
+Build: https://github.com/usshadowop/sleeping-bag-share/archive/e758128.zip
 
 - **A PvP flagged buyer in the party** (invited, then found flagged, or flagged later) is whispered "Sorry for some
   reason being pvp flagged blocks sleeping bag shares with non pvp flagged players" on the next tick, and removed on

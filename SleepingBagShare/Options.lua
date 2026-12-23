@@ -24,6 +24,7 @@ O.LIST = {
 	{ key = "seats", type = "number", label = "Buyers at a time (1 to 4)", help = "You take one of the 5 party spots, so at most 4." },
 	{ key = "spotAdjust", type = "number", label = "Spot counter (0 to -4)", help = "Takes spots off the open spots the addon counts and advertises, e.g. -1 for a friend about to join. Also the - and + by Spots on the main window." },
 	{ key = "refusePvp", type = "check", label = "Turn away PvP flagged buyers", help = "A buyer who is PvP flagged cannot share the bag: their trade is cancelled before they pay, and they get the whisper below." },
+	{ key = "waitBuyerAccept", type = "check", label = "Accept only after the buyer clicks Trade", help = "The addon accepts only once the buyer has, so the trade completes the moment you accept, right after the PvP check. Nobody can flag between your accept and the money." },
 	{ key = "pvpWhisper", type = "text", label = "PvP flagged whisper", help = "Sent on the next scroll tick. Leave empty for no whisper." },
 	{ key = "tradeWait", type = "number", label = "Wait for the money (seconds)", help = "After this long without the price in the window, the next tick cancels the trade." },
 	{ key = "shortDelay", type = "number", label = "Whisper after too little (seconds)", help = "When a buyer's money sits under the price this long, they get the whisper below (once per trade)." },

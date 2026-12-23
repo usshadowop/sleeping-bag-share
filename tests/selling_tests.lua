@@ -71,7 +71,10 @@ local a = W.accepted
 tick()
 check(W.accepted == a, "too little is not accepted")
 W.trade.money = 3500
-W.trade.targetAccepted = true
+W.run(0.5)
+tick()
+check(W.accepted == a, "the price alone is not accepted until the buyer clicks Trade")
+W.buyerAccepts()
 W.run(0.5)
 local before = db.totalEarned
 tick()
@@ -120,6 +123,16 @@ c = W.cancels
 local acc = W.accepted
 tick()
 check(W.cancels == c + 1 and W.accepted == acc, "and the trade is cancelled, never accepted")
+W.run(4)
+-- a flag that cannot be read: never take the money
+W.openTrade("Hidden")
+W.trade.pvp = "secret"
+W.trade.money = 3000
+W.buyerAccepts()
+W.run(0.5)
+c = W.cancels
+tick()
+check(W.cancels == c + 1 and W.accepted == acc, "an unreadable flag cancels the trade")
 W.run(4)
 -- the flag turning on during the trade counts too
 W.openTrade("LateFlag")
@@ -219,6 +232,27 @@ check(SleepingBagShareShareButton:GetText():find("Bag ready in"), "the button sh
 W.run(40 * 60 + 5)
 check(#W.sounds > nSounds, "the ready alert sounds when the cooldown is over")
 check(SleepingBagShareAlert:IsShown(), "the alert pops up")
+SleepingBagShareAlert:Hide()
+
+-- the bag used by hand (not from the button): no selling, but the ready alert still comes
+S.SetSharing(false, "test")
+S.clickedAt = nil
+W.cooldown = { start = GetTime(), duration = 3600 }
+W.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast-3", 12345)
+check(not S.sharing, "placing the bag by hand does not start selling")
+W.run(5)
+check(not db.bag.readyAlerted, "no ready alert while it cools down")
+nSounds = #W.sounds
+W.run(3600)
+check(db.bag.readyAlerted and #W.sounds > nSounds, "the ready alert comes when a hand-placed bag cools down")
+SleepingBagShareAlert:Hide()
+-- after a /reload mid-cooldown (no cast seen this session) the alert still comes
+db.bag = { placedAt = time() - 30 * 60 }
+W.cooldown = { start = GetTime() - 30 * 60, duration = 3600 }
+S.lastCooldown = nil
+nSounds = #W.sounds
+W.run(31 * 60)
+check(#W.sounds > nSounds, "the ready alert comes after a /reload too")
 SleepingBagShareAlert:Hide()
 
 -- alerts: whispers and the word bot, never "robot"

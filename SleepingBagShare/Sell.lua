@@ -68,12 +68,12 @@ end
 function S.Placed()
 	local b = D().bag
 	if b.placedAt and now() - b.placedAt < 30 then return end -- seen twice (cast and cooldown)
-	D().bag = { placedAt = now() }
+	D().bag = { placedAt = now() } -- readyAlerted starts empty again
 	S.nextSay, S.nextYell = 0, 0
 	S.lastCallDue = false
 	S.standDue = D().standAfterPlacing and true or false
 	SBS.Log("bag", "placed: down for " .. D().bagMinutes .. " min, last call at " .. D().lastCallMinutes .. " min left")
-	if not S.sharing then S.SetSharing(true, "bag placed") end
+	if not S.sharing and S.clickedAt and now() - S.clickedAt < 30 then S.SetSharing(true, "bag placed") end -- placed by hand: timers only, no selling
 end
 
 function S.SetSharing(on, why)
@@ -216,7 +216,27 @@ SBS.On("CHAT_MSG_SYSTEM", function(msg)
 	end
 end)
 
+-- the PvP flag of a player by name, from any unit the game shows them as (target, mouseover, focus, a nameplate);
+-- nil when they are on none of them
+function S.FlaggedByName(name)
+	local units = { "target", "mouseover", "focus" }
+	for i = 1, 40 do units[#units + 1] = "nameplate" .. i end
+	for _, u in ipairs(units) do
+		if UnitExists(u) and Short(UnitName(u)) == name then
+			local f = UnitIsPVP(u)
+			if SBS.Accessible(f) then return f and true or false end
+		end
+	end
+	return nil
+end
+
 function S.Invite(name, fullName, paid)
+	if D().refusePvp and S.FlaggedByName(name) then
+		SBS.Log("problem", name .. " paid " .. SBS.Money(paid) .. " but is PvP flagged now: not invited, refund them")
+		S.whisper = { to = fullName, text = D().pvpWhisper }
+		SBS.Alerts.Show("Paid, PvP flagged", name, "They paid " .. SBS.Money(paid) .. " and flagged before the invite. Not invited: refund them.")
+		return
+	end
 	if S.Spots() <= 0 then
 		SBS.Log("problem", name .. " paid " .. SBS.Money(paid) .. " but the party is full: refund or invite later")
 		SBS.Alerts.Show("Paid, party full", name, "They paid " .. SBS.Money(paid) .. " but the party is full.")
@@ -244,9 +264,18 @@ function S.Verdict()
 	if not tr or tr.closed then return nil end
 	if tr.refuse then return "cancel", tr.refuse end
 	if tr.pvp then return "cancel", "they are PvP flagged" end
+	if tr.pvpUnknown then return "cancel", "their PvP flag could not be read" end
 	if MyItemsInWindow() then return "cancel", "something of yours is in the window" end
 	local money = tr.money or 0
-	if money >= SBS.Price() then return "accept" end
+	if money >= SBS.Price() then
+		-- accept only after the buyer has: then the trade completes the moment we accept, with the flag read just
+		-- before, so nobody can flag between our accept and the money arriving
+		if D().waitBuyerAccept and not tr.targetAccepted then
+			if GetTime() - tr.opened >= D().tradeWait then return "cancel", "they did not click Trade in " .. D().tradeWait .. " s" end
+			return "wait", "waiting for " .. tr.who .. " to click Trade"
+		end
+		return "accept"
+	end
 	if GetTime() - tr.opened >= D().tradeWait then return "cancel", "under " .. SBS.Money(SBS.Price()) .. " after " .. D().tradeWait .. " s" end
 	return "wait"
 end
@@ -274,7 +303,11 @@ function S.CheckPvp(tr)
 	if not D().refusePvp or tr.pvp or tr.refuse then return end
 	local flagged = UnitIsPVP("NPC")
 	if not SBS.Accessible(flagged) then
-		if not tr.pvpUnknown then tr.pvpUnknown = true; SBS.Log("problem", "could not read whether " .. tr.who .. " is PvP flagged") end
+		-- cannot tell: never take the money (owner, 2026-12-23: no money from, and no invite for, a flagged player)
+		if not tr.pvpUnknown then
+			tr.pvpUnknown = true
+			SBS.Log("problem", "could not read whether " .. tr.who .. " is PvP flagged: the trade will be cancelled")
+		end
 		return
 	end
 	local ffa = UnitIsPVPFreeForAll and UnitIsPVPFreeForAll("NPC")
@@ -405,7 +438,13 @@ SBS.Every(1, function()
 		SBS.Log("bag", "the bag is gone")
 		if S.sharing then S.SetSharing(false, "the bag is gone") end
 	end
-	if bag.placedAt and not bag.readyAlerted and S.CooldownLeft() <= 0 and state == "gone" then
+	-- ready again (owner, 2026-12-23: tell me whenever the addon is on): the item's own cooldown running out, however
+	-- the bag was placed; or, after a /reload or login, a bag placed earlier whose cooldown ended meanwhile
+	local cd = S.CooldownLeft()
+	local ran = S.lastCooldown and S.lastCooldown > 0 and cd <= 0
+	local missed = bag.placedAt and not bag.readyAlerted and cd <= 0 and state == "gone"
+	S.lastCooldown = cd
+	if (ran or missed) and not bag.readyAlerted then
 		bag.readyAlerted = true
 		SBS.Log("bag", "cooldown over: the bag can be placed again")
 		SBS.Alerts.Show("Sleeping bag ready", nil, "Your Cozy Sleeping Bag is off cooldown: place it again with Share my bag.")
@@ -462,6 +501,12 @@ function S.NextAction()
 		local verdict, why = S.Verdict()
 		if verdict == "accept" and not tr.playerAccepted then
 			return { label = "accept trade from " .. tr.who .. " (" .. SBS.Money(tr.money) .. ")", run = function()
+				S.CheckPvp(tr) -- read the flag once more, right before the money is taken
+				if tr.pvp or tr.pvpUnknown then
+					CancelTrade(); tr.closed = GetTime()
+					SBS.Log("money", "cancelled trade with " .. tr.who .. ": PvP flag at the last check")
+					return
+				end
 				AcceptTrade()
 				SBS.Log("money", "accepted trade from " .. tr.who .. " for " .. SBS.Money(tr.money))
 			end }
