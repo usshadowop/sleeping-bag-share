@@ -7,6 +7,11 @@ SBS.Sell = S
 S.sharing = false
 S.trade = nil          -- the open trade, while it is open (and 3 s after it closes)
 S.whisper = nil        -- { to =, text = } waiting for the next tick
+S.whisperQueue = {}    -- more whispers behind it
+function S.QueueWhisper(to, text)
+	if not text or text == "" then return end
+	if not S.whisper then S.whisper = { to = to, text = text } else table.insert(S.whisperQueue, { to = to, text = text }) end
+end
 S.nextSay, S.nextYell = 0, 0
 S.lastCallDue = false
 local db
@@ -135,7 +140,9 @@ function S.Members() return (IsInGroup and IsInGroup()) and math.max(1, GetNumGr
 function S.Spots()
 	local seats = math.min(4, math.max(0, tonumber(D().seats) or 4))
 	local adjust = math.min(0, math.max(-4, math.floor(tonumber(D().spotAdjust) or 0)))
-	return math.max(0, math.min(seats, 5 - S.Members()) + adjust)
+	local pending = 0 -- invited, not in the party yet: their seat is taken
+	for _, b in pairs(S.buyers) do if not b.joinedAt then pending = pending + 1 end end
+	return math.max(0, math.min(seats, 5 - S.Members() - pending) + adjust)
 end
 
 -- the spot counter on the main window: 0 to -4, taken off the open spots
@@ -233,7 +240,7 @@ end
 function S.Invite(name, fullName, paid)
 	if D().refusePvp and S.FlaggedByName(name) then
 		SBS.Log("problem", name .. " paid " .. SBS.Money(paid) .. " but is PvP flagged now: not invited, refund them")
-		S.whisper = { to = fullName, text = D().pvpWhisper }
+		S.QueueWhisper(fullName, D().pvpWhisper)
 		SBS.Alerts.Show("Paid, PvP flagged", name, "They paid " .. SBS.Money(paid) .. " and flagged before the invite. Not invited: refund them.")
 		return
 	end
@@ -242,10 +249,10 @@ function S.Invite(name, fullName, paid)
 		SBS.Alerts.Show("Paid, party full", name, "They paid " .. SBS.Money(paid) .. " but the party is full.")
 		return
 	end
-	S.buyers[name] = { paid = paid, invitedAt = now(), full = fullName }
+	S.buyers[name] = { paid = paid, invitedAt = now(), full = fullName, unpaid = (paid == 0) or nil }
 	local invite = (C_PartyInfo and C_PartyInfo.InviteUnit) or InviteUnit
 	invite(fullName)
-	SBS.Log("party", "invited " .. fullName .. " (paid " .. SBS.Money(paid) .. ")")
+	SBS.Log("party", "invited " .. fullName .. (paid > 0 and (" (paid " .. SBS.Money(paid) .. ")") or " on opening the trade (not paid yet)"))
 end
 
 ----------------------------------------------------------------------------------------------------------------------
@@ -293,6 +300,11 @@ SBS.On("TRADE_SHOW", function()
 	end
 	S.trade = tr
 	S.CheckPvp(tr)
+	-- invite as soon as the trade opens (owner, 2026-12-23), never a flagged or unreadable one; removed if they close
+	-- the trade without paying
+	if D().inviteOnTrade and not (tr.refuse or tr.pvp or tr.pvpUnknown) and not S.buyers[tr.who] then
+		S.Invite(tr.who, tr.full, 0)
+	end
 	SBS.Log("money", "trade opened by " .. tr.who .. (tr.refuse and (": will cancel, " .. tr.refuse) or ""))
 	SBS.Queue.Apply()
 end)
@@ -314,9 +326,18 @@ function S.CheckPvp(tr)
 	if flagged or (SBS.Accessible(ffa) and ffa) then
 		tr.pvp = true
 		SBS.Log("money", tr.who .. " is PvP flagged: the trade will be cancelled")
-		if D().pvpWhisper ~= "" then S.whisper = { to = tr.full, text = D().pvpWhisper } end
+		if D().pvpWhisper ~= "" then S.QueueWhisper(tr.full, D().pvpWhisper) end
 	end
 end
+
+-- an invite to you while sharing: declined, and told to trade instead (owner, 2026-12-23)
+SBS.On("PARTY_INVITE_REQUEST", function(name)
+	if not S.sharing or not SBS.Accessible(name) then return end
+	if DeclineGroup then DeclineGroup() end
+	if StaticPopup_Hide then StaticPopup_Hide("PARTY_INVITE") end
+	SBS.Log("party", "declined an invite from " .. name .. ": told to trade instead")
+	S.QueueWhisper(name, D().inviteReplyWhisper)
+end)
 
 SBS.On("TRADE_ACCEPT_UPDATE", function(player, target)
 	local tr = S.trade
@@ -334,7 +355,12 @@ local function Complete()
 	D().totalEarned = (D().totalEarned or 0) + amount
 	SBS.sessionEarned = SBS.sessionEarned + amount
 	SBS.Log("money", "+" .. SBS.Money(amount) .. " from " .. tr.who .. " (session " .. SBS.Money(SBS.sessionEarned) .. ", all time " .. SBS.Money(D().totalEarned) .. ")")
-	S.Invite(tr.who, tr.full, amount)
+	local b = S.buyers[tr.who]
+	if b then
+		b.paid, b.unpaid = amount, nil -- invited when the trade opened
+	else
+		S.Invite(tr.who, tr.full, amount)
+	end
 	S.trade = nil
 end
 
@@ -357,7 +383,11 @@ SBS.Every(0.2, function()
 	local t = GetTime()
 	if tr.closed then
 		if t - tr.closed > 3 then
-			if not tr.done then SBS.Log("money", "trade with " .. tr.who .. " closed without payment") end
+			if not tr.done then
+				SBS.Log("money", "trade with " .. tr.who .. " closed without payment")
+				local b = S.buyers[tr.who]
+				if b and b.unpaid then b.noPay = true end
+			end
 			S.trade = nil
 		end
 		return
@@ -373,7 +403,7 @@ SBS.Every(0.2, function()
 	tr.checkedOk = (verdict == "accept")
 	if not tr.whispered and not tr.refuse and not tr.pvp and money > 0 and money < SBS.Price() and t - tr.lastChange >= D().shortDelay then
 		tr.whispered = true
-		S.whisper = { to = tr.full, text = D().shortWhisper }
+		S.QueueWhisper(tr.full, D().shortWhisper)
 		SBS.Log("money", tr.who .. " offered " .. SBS.Money(money) .. ": whisper queued")
 	end
 end)
@@ -386,6 +416,7 @@ function S.KickReason(name, b)
 	if not b.joinedAt and not b.invitedAt then return nil end
 	local t, d = now(), D()
 	if b.pvp then return "PvP flagged" end
+	if b.noPay then return "closed the trade without paying" end
 	if b.maxedAt and t - b.maxedAt >= d.graceMinutes * 60 then return "maxed" end
 	if b.firstStackAt and t - b.firstStackAt >= d.restedMinutes * 60 then return d.restedMinutes .. " min since the first stack" end
 	if not b.firstStackAt and t - b.invitedAt >= d.neverRestedMinutes * 60 then return "never lay down in " .. d.neverRestedMinutes .. " min" end
@@ -486,7 +517,7 @@ function S.NextAction()
 	local d = D()
 	if S.whisper then
 		local w = S.whisper
-		return { label = "whisper " .. w.to, run = function() S.whisper = nil; SBS.Send(w.text, "WHISPER", w.to) end }
+		return { label = "whisper " .. w.to, run = function() S.whisper = table.remove(S.whisperQueue, 1); SBS.Send(w.text, "WHISPER", w.to) end }
 	end
 	if S.standDue then
 		return { label = "stand up", run = function()

@@ -221,6 +221,7 @@ function W.openTrade(who)
 	W.trade = { who = who, money = 0, mine = false, targetAccepted = false }
 	W.fire("TRADE_SHOW")
 end
+function DeclineGroup() W.declined = (W.declined or 0) + 1 end
 function W.buyerAccepts()
 	W.trade.targetAccepted = true
 	W.fire("TRADE_ACCEPT_UPDATE", 0, 1)

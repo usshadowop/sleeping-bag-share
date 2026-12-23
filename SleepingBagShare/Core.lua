@@ -25,6 +25,8 @@ SBS.DEFAULTS = {
 	shortDelay = 2,
 	refusePvp = true,
 	waitBuyerAccept = true,
+	inviteOnTrade = true,
+	inviteReplyWhisper = "Please trade me and I'll invite you.",
 	pvpWhisper = "Sorry for some reason being pvp flagged blocks sleeping bag shares with non pvp flagged players",
 	shortWhisper = "30s to cozy up please, I'm not some cheap wh***",
 	-- adverts

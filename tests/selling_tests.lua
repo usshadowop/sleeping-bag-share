@@ -5,6 +5,7 @@ local db = SBS.DB()
 local function lastSent() return W.sent[#W.sent] end
 local function tick() W.wheel() end
 
+db.inviteOnTrade = false -- the older flow (invite after paying) first; the trade-open invite is tested at the end
 -- the main window open: awake
 SleepingBagShareMain:Show()
 W.run(0.5)
@@ -286,4 +287,54 @@ check(not SBS.Queue.bound, "asleep frees the wheel")
 n = #W.sent
 W.press(function() SleepingBagShare_Tick() end)
 check(#W.sent == n, "a key press while asleep does nothing")
+S.SetSharing(false, "test")
+
+-- invite when the trade opens (owner, 2026-12-23); removed if the trade closes without payment
+db.inviteOnTrade = true
+db.bag = {}
+S.SetSharing(true, "test")
+W.cooldown = nil
+W.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast-9", 12345)
+SleepingBagShareMain:Show(); W.run(0.5)
+while S.NextAction() do tick() end
+local nInv = #W.invites
+W.openTrade("Early")
+check(W.invites[#W.invites] == "Early" and #W.invites == nInv + 1, "the buyer is invited as soon as the trade opens")
+check(S.buyers.Early and S.buyers.Early.unpaid, "as an unpaid buyer")
+local spotsNow = S.Spots()
+check(spotsNow == 3, "the pending invite takes a seat: " .. spotsNow)
+W.join("Early")
+W.trade.money = 3000
+W.run(0.5)
+W.buyerAccepts()
+W.run(0.3)
+tick()
+check(not S.buyers.Early.unpaid and S.buyers.Early.paid == 3000, "paying makes them a paid buyer, no second invite")
+check(#W.invites == nInv + 1, "no second invite")
+-- one who closes the trade without paying is removed
+W.openTrade("Freeloader")
+W.join("Freeloader")
+W.run(1)
+CancelTrade()
+W.run(4)
+local na9 = S.NextAction()
+check(na9 and na9.label:find("remove Freeloader"), "closing the trade unpaid makes the removal due: " .. tostring(na9 and na9.label))
+tick()
+check(W.kicks[#W.kicks] == "Freeloader", "and removes them")
+-- a flagged one is never invited
+nInv = #W.invites
+W.trade = nil
+W.trade = { who = "RedFlag", money = 0, pvp = true }
+W.fire("TRADE_SHOW")
+check(#W.invites == nInv, "a PvP flagged buyer is not invited on the trade")
+CancelTrade(); W.run(4)
+while S.NextAction() and S.NextAction().label:find("whisper") do tick() end
+
+-- an invite to you while sharing is declined, with a whisper
+W.declined = 0
+W.fire("PARTY_INVITE_REQUEST", "Inviter", false, false, false, true, false, false)
+check(W.declined == 1, "the invite is declined")
+tick()
+check(lastSent().target == "Inviter" and lastSent().text == "Please trade me and I'll invite you.", "and the sender told to trade: " .. lastSent().text)
+check(#W.violations == 0, "no restricted call outside a tick: " .. table.concat(W.violations, ", "))
 S.SetSharing(false, "test")

@@ -109,7 +109,10 @@ tick. Invites go out with no tick at all.
      both accepts, and the addon checks again before accepting.
    - After 30 s with too little money, or if any of your items are in the window, the next tick cancels, with a
      chat note saying why.
-5. **Invite** when the trade completes (`TRADE_CLOSED` after both accepted and your gold went up by the price):
+5. **Invite as soon as the trade opens** (owner's call, 2026-12-23, replaces inviting after payment by default):
+   never a flagged or unreadable buyer; a pending invite takes a seat; a trade closed without payment means the
+   buyer is removed on the next tick. While sharing, an invite to you is declined and the sender whispered "Please
+   trade me and I'll invite you." Without the trade-open invite (a setting), the old rule: **Invite** when the trade completes (`TRADE_CLOSED` after both accepted and your gold went up by the price):
    automatic, no tick. If the invite fails (already in a group), print it so you can whisper or refund.
 6. **Remove, with a buffer for slow buyers.** The kick clock follows the buff, not the invite, so someone who
    takes a while to walk over and lie down is never kicked for it:

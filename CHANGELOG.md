@@ -1,8 +1,23 @@
 # Changelog
 
-## 0.8.0 (2026-12-23)
+## 0.9.0 (2026-12-23)
 
 Build: newest on main, https://github.com/usshadowop/sleeping-bag-share/archive/refs/heads/main.zip
+
+- **Changed: buyers are invited as soon as they open a trade** (your call), not after paying, so they can walk
+  over while they put the money in. Never a PvP flagged one, or one whose flag cannot be read. Someone who closes
+  the trade without paying (or whose trade the addon cancels) is removed on the next tick. A pending invite takes a
+  seat, so the addon never invites more than there are spots. Setting "Invite when the trade opens" (on); off
+  goes back to inviting after payment.
+- **Invites to you while sharing** are declined, and the sender is whispered "Please trade me and I'll invite you."
+  on the next tick (setting "Reply to an invite").
+- Whispers now queue, so two at once both go out, one per tick.
+- Not tested in game: declining uses the game's `DeclineGroup`, and removing someone whose invite is still pending
+  may not cancel the invite (they would then be removed once they join). Saved settings: two new.
+
+## 0.8.0 (2026-12-23)
+
+Build: https://github.com/usshadowop/sleeping-bag-share/archive/85b3e50.zip
 
 No money from, and no invite for, a PvP flagged player (your call), and the bag-ready alert whenever the addon is on.
 
