@@ -207,7 +207,7 @@ C_UnitAuras = {
 C_ChatInfo = { SendChatMessage = function(text, chatType, _, target)
 	Restricted("SendChatMessage")
 	W.sent[#W.sent + 1] = { text = text, type = chatType, target = target }
-end }
+end, PerformEmote = function(name) Restricted("PerformEmote"); W.emotes = W.emotes or {}; W.emotes[#W.emotes + 1] = name end }
 
 -- money and the trade window: W.openTrade("Bob"), W.trade.money = 3000, W.trade.mine = true
 function GetMoney() return W.money end

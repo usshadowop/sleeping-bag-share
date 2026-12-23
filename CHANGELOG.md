@@ -1,8 +1,18 @@
 # Changelog
 
-## 0.1.0 (2026-12-18)
+## 0.2.0 (2026-12-23)
 
 Build: newest on main, https://github.com/usshadowop/sleeping-bag-share/archive/refs/heads/main.zip
+
+- **Stand up after placing the bag** (new option, on): the first scroll tick after the bag goes down makes you
+  stand (the /stand emote), before any advert, so people at the fire can see you. The game does not let an addon
+  stand you up without a tick or key press, so it waits for your first scroll.
+- Not tested in game. If the game does not lay you down when the bag is placed, the stand does nothing harmful;
+  untick the option to skip it. Saved settings: one new setting, nothing else changed.
+
+## 0.1.0 (2026-12-18)
+
+Build: https://github.com/usshadowop/sleeping-bag-share/archive/4d9fb14.zip
 
 The first build, from `DESIGN.md`.
 

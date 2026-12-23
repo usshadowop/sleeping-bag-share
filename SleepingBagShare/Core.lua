@@ -16,6 +16,7 @@ SBS.DEFAULTS = {
 	cooldownMinutes = 60,
 	lastCallMinutes = 5,
 	lastCallAdvert = true,
+	standAfterPlacing = true,
 	-- selling
 	priceSilver = 30,
 	seats = 4,

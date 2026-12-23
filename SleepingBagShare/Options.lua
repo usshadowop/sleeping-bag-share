@@ -16,6 +16,7 @@ O.LIST = {
 	{ key = "bagMinutes", type = "number", label = "Bag stays down (minutes)", help = "How long the bag stays on the ground. Guides say about 20; set it to what you see in game." },
 	{ key = "cooldownMinutes", type = "number", label = "Bag cooldown (minutes)", help = "Used only when the item's own cooldown cannot be read." },
 	{ key = "lastCallMinutes", type = "number", label = "Last call (minutes left)", help = "With this much time left the addon stops advertising and cancels new trades, so every buyer can still max the buff." },
+	{ key = "standAfterPlacing", type = "check", label = "Stand up after placing the bag", help = "Your first scroll tick after the bag goes down makes you stand (the /stand emote), so people at the fire can see you. The game does not let an addon stand you up without a tick or key press." },
 	{ key = "lastCallAdvert", type = "check", label = "Say a last call", help = "One say at last call: the text below." },
 	{ key = "lastCallText", type = "text", label = "Last call text", help = "{minutes} becomes the minutes left." },
 	{ header = "Selling" },

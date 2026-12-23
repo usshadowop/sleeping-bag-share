@@ -71,6 +71,7 @@ function S.Placed()
 	D().bag = { placedAt = now() }
 	S.nextSay, S.nextYell = 0, 0
 	S.lastCallDue = false
+	S.standDue = D().standAfterPlacing and true or false
 	SBS.Log("bag", "placed: down for " .. D().bagMinutes .. " min, last call at " .. D().lastCallMinutes .. " min left")
 	if not S.sharing then S.SetSharing(true, "bag placed") end
 end
@@ -390,6 +391,14 @@ function S.NextAction()
 	if S.whisper then
 		local w = S.whisper
 		return { label = "whisper " .. w.to, run = function() S.whisper = nil; SBS.Send(w.text, "WHISPER", w.to) end }
+	end
+	if S.standDue then
+		return { label = "stand up", run = function()
+			S.standDue = false
+			local emote = (C_ChatInfo and C_ChatInfo.PerformEmote) or DoEmote
+			emote("STAND")
+			SBS.Log("bag", "stood up after placing the bag, so people can see you")
+		end }
 	end
 	local tr = S.trade
 	if tr and not tr.closed then

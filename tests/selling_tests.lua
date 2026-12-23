@@ -26,6 +26,10 @@ SBS.Main.Redraw()
 check(SleepingBagShareShareButton:GetAttribute("type") == nil, "while sharing the button no longer uses the item")
 check(SleepingBagShareShareButton:GetText() == "Stop sharing", "and reads Stop sharing")
 
+-- the first tick stands you up, so people can see you
+tick()
+check(W.emotes and W.emotes[1] == "STAND", "the first tick after placing stands you up")
+check(#W.sent == 0, "and sends nothing else")
 -- adverts: yell first, then say, then nothing until the say is due again
 tick()
 check(lastSent() and lastSent().type == "YELL", "first tick yells")
@@ -145,7 +149,7 @@ db.bag = {}
 S.SetSharing(true, "test")
 W.cooldown = { start = GetTime(), duration = 3600 }
 W.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast-2", 12345)
-tick(); tick() -- the first adverts of the new bag
+tick(); tick(); tick() -- stand, then the first adverts of the new bag
 local placed = db.bag.placedAt
 W.run((placed + 15 * 60) - time() + 2)
 check(S.BagState() == "lastcall", "last call 5 min before the end")

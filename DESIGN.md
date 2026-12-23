@@ -63,6 +63,9 @@ tick. Invites go out with no tick at all.
      combat only (a secure button cannot be set up in combat), dismounted, not in a city or inn. If the bag is on
      cooldown the button is greyed out and shows the time left.
    - **turns on the mouse wheel** (the tick queue above) and the whole pipeline: adverts, trades, invites, kicks.
+   - **You stay standing** (owner's call, 2026-12-23): so people at the fire can see you, the first scroll tick after
+     the bag lands stands you up (`C_ChatInfo.PerformEmote("STAND")`, which needs a hardware event [doc]), before any
+     advert. An option, on by default.
    - The timers start when the 15 s Unroll Bag cast lands (step 7). If the cast is interrupted, nothing starts
      and the button is ready again.
    - It checks that you lead the group or are alone. The same button reads **Stop sharing** while selling: it frees
