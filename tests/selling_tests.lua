@@ -30,11 +30,15 @@ check(SleepingBagShareShareButton:GetText() == "Stop sharing", "and reads Stop s
 tick()
 check(W.emotes and W.emotes[1] == "STAND", "the first tick after placing stands you up")
 check(#W.sent == 0, "and sends nothing else")
--- adverts: yell first, then say, then nothing until the say is due again
+-- adverts: yell first; a yell resets the say's timer, so the say comes 60 s later
 tick()
 check(lastSent() and lastSent().type == "YELL", "first tick yells")
+local ny = #W.sent
 tick()
-check(lastSent().type == "SAY", "second tick says")
+check(#W.sent == ny, "no say right after a yell")
+W.run(61)
+tick()
+check(lastSent().type == "SAY", "the say comes 60 s after the yell")
 check(lastSent().text:find("30s", 1, true) and lastSent().text:find("4 spots", 1, true), "the advert has the price and the spots: " .. lastSent().text)
 local n = #W.sent
 tick()
@@ -105,6 +109,28 @@ check(W.cancels == c + 1, "a trade with my items in the window is cancelled")
 check(W.accepted == a + 1, "and never accepted")
 W.run(4)
 
+-- a PvP flagged buyer is turned away before paying, with a whisper
+W.openTrade("Flagged")
+W.trade.pvp = true
+W.trade.money = 3000
+W.run(0.5)
+tick()
+check(lastSent().type == "WHISPER" and lastSent().target == "Flagged" and lastSent().text:find("PvP flagged"), "a flagged buyer is told why")
+c = W.cancels
+local acc = W.accepted
+tick()
+check(W.cancels == c + 1 and W.accepted == acc, "and the trade is cancelled, never accepted")
+W.run(4)
+-- the flag turning on during the trade counts too
+W.openTrade("LateFlag")
+W.trade.money = 3000
+W.run(0.3)
+W.trade.pvp = true
+W.run(0.3)
+tick(); tick()
+check(W.accepted == acc, "a flag that comes on mid-trade is caught")
+W.run(4)
+
 -- too little for 30 s is cancelled
 W.openTrade("Cheap")
 W.trade.money = 100
@@ -155,7 +181,7 @@ db.bag = {}
 S.SetSharing(true, "test")
 W.cooldown = { start = GetTime(), duration = 3600 }
 W.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast-2", 12345)
-tick(); tick(); tick() -- stand, then the first adverts of the new bag
+tick(); tick() -- stand, then the yell of the new bag
 local placed = db.bag.placedAt
 W.run((placed + 15 * 60) - time() + 2)
 check(S.BagState() == "lastcall", "last call 5 min before the end")

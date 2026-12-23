@@ -243,6 +243,7 @@ function S.Verdict()
 	local tr = S.trade
 	if not tr or tr.closed then return nil end
 	if tr.refuse then return "cancel", tr.refuse end
+	if tr.pvp then return "cancel", "they are PvP flagged" end
 	if MyItemsInWindow() then return "cancel", "something of yours is in the window" end
 	local money = tr.money or 0
 	if money >= SBS.Price() then return "accept" end
@@ -262,9 +263,27 @@ SBS.On("TRADE_SHOW", function()
 		tr.refuse = "the party is full"
 	end
 	S.trade = tr
+	S.CheckPvp(tr)
 	SBS.Log("money", "trade opened by " .. tr.who .. (tr.refuse and (": will cancel, " .. tr.refuse) or ""))
 	SBS.Queue.Apply()
 end)
+
+-- PvP flagged buyers cannot share the bag (owner, 2026-12-23): checked on the trade partner ("NPC") while the trade
+-- is open, so they never pay. UnitIsPVP can be secret for a restricted unit [doc]: then it cannot be told, and is logged.
+function S.CheckPvp(tr)
+	if not D().refusePvp or tr.pvp or tr.refuse then return end
+	local flagged = UnitIsPVP("NPC")
+	if not SBS.Accessible(flagged) then
+		if not tr.pvpUnknown then tr.pvpUnknown = true; SBS.Log("problem", "could not read whether " .. tr.who .. " is PvP flagged") end
+		return
+	end
+	local ffa = UnitIsPVPFreeForAll and UnitIsPVPFreeForAll("NPC")
+	if flagged or (SBS.Accessible(ffa) and ffa) then
+		tr.pvp = true
+		SBS.Log("money", tr.who .. " is PvP flagged: the trade will be cancelled")
+		if D().pvpWhisper ~= "" then S.whisper = { to = tr.full, text = D().pvpWhisper } end
+	end
+end
 
 SBS.On("TRADE_ACCEPT_UPDATE", function(player, target)
 	local tr = S.trade
@@ -316,9 +335,10 @@ SBS.Every(0.2, function()
 		if tr.checkedOk and money < SBS.Price() then SBS.Log("problem", tr.who .. " lowered the money after the check") end
 		tr.money, tr.lastChange = money, t
 	end
+	S.CheckPvp(tr)
 	local verdict = S.Verdict()
 	tr.checkedOk = (verdict == "accept")
-	if not tr.whispered and not tr.refuse and money > 0 and money < SBS.Price() and t - tr.lastChange >= D().shortDelay then
+	if not tr.whispered and not tr.refuse and not tr.pvp and money > 0 and money < SBS.Price() and t - tr.lastChange >= D().shortDelay then
 		tr.whispered = true
 		S.whisper = { to = tr.full, text = D().shortWhisper }
 		SBS.Log("money", tr.who .. " offered " .. SBS.Money(money) .. ": whisper queued")
@@ -469,6 +489,7 @@ function S.NextAction()
 	if d.useYell and t >= S.nextYell then
 		return { label = "yell advert", run = function()
 			S.nextYell = now() + math.max(SBS.MIN_YELL, tonumber(d.yellMinutes) or 5) * 60
+			S.nextSay = now() + math.max(SBS.MIN_SAY, tonumber(d.saySeconds) or 60) -- a yell counts as the say too (owner, 2026-12-23)
 			SBS.Send(Advert(d.yellText), "YELL")
 		end }
 	end

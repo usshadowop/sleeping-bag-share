@@ -1,8 +1,20 @@
 # Changelog
 
-## 0.5.0 (2026-12-23)
+## 0.6.0 (2026-12-23)
 
 Build: newest on main, https://github.com/usshadowop/sleeping-bag-share/archive/refs/heads/main.zip
+
+- **PvP flagged buyers are turned away before they pay.** While the trade is open the addon checks whether the
+  buyer is PvP flagged (or free-for-all); if so, the next tick whispers them why and the one after cancels the trade,
+  so nobody flagged is charged or invited. Settings under Selling: "Turn away PvP flagged buyers" (on) and the
+  whisper's text. If the game hides the flag for some player, the addon cannot tell and says so in the log.
+- **Changed: a yell now resets the say timer too** (your call): after a yell, the next say waits the full 60 s.
+  Before, a say could follow a yell on the very next tick.
+- Not tested in game. Saved settings: two new.
+
+## 0.5.0 (2026-12-23)
+
+Build: https://github.com/usshadowop/sleeping-bag-share/archive/2108132.zip
 
 - **Demon backrubs:** while you have a demon out, every say and yell advert ends with "Free backrubs with bag
   purchase from <your demon's name>!". With no demon out (or a pet that is not a demon) it is left off. Settings

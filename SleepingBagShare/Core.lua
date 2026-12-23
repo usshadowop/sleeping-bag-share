@@ -23,6 +23,8 @@ SBS.DEFAULTS = {
 	spotAdjust = 0,
 	tradeWait = 30,
 	shortDelay = 2,
+	refusePvp = true,
+	pvpWhisper = "Sorry, you are PvP flagged and flagged players cannot share my bag. Unflag and trade me again!",
 	shortWhisper = "30s to cozy up please, I'm not some cheap wh***",
 	-- adverts
 	saySeconds = 60,

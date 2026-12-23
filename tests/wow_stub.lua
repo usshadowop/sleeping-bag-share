@@ -182,6 +182,8 @@ function UnitName(unit)
 end
 function UnitExists(unit) return UnitName(unit) ~= nil end
 DEMON = "Demon"
+function UnitIsPVP(unit) if unit == "NPC" then return W.trade and W.trade.pvp or false end return false end
+function UnitIsPVPFreeForAll() return false end
 function UnitCreatureType(unit) if unit == "pet" and W.pet then return W.pet.kind end end
 function IsInGroup() return #W.party > 0 end
 function GetNumGroupMembers() return #W.party > 0 and (#W.party + 1) or 0 end

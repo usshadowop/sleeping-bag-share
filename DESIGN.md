@@ -77,6 +77,7 @@ tick. Invites go out with no tick at all.
      Saying the price, the buff and the spots left saves whispers.
    - **Demon backrubs** (owner's call, 2026-12-23): while a demon is out (pet's creature type Demon), each advert ends
      with "Free backrubs with bag purchase from <demon name>!".
+   - **A yell resets the say timer** (owner's call, 2026-12-23): after a yell, the next say waits its full gap.
    - The advert becomes "due" on its timer and goes out on the next tick.
 3. **4 buyers at a time** (owner's call, 2026-12-18): you take one of the 5 party spots, so the addon sells at most
    4 seats, and "spots left" in the advert is 5 minus the party size. Party full: stop advertising and cancel new
@@ -86,6 +87,9 @@ tick. Invites go out with no tick at all.
 4. **Trade.** On `TRADE_SHOW` the addon reads what the buyer put in:
    - If the party is full or the bag is in its last call (under 5 min left, step 7), the next tick cancels instead, with a
      chat note to you.
+   - **No PvP flagged buyers** (owner's call, 2026-12-23: flagged players cannot share the bag): `UnitIsPVP("NPC")`
+     (and free-for-all) is read while the trade is open, so a flagged buyer is whispered why and cancelled before
+     paying. `UnitIsPVP` can be secret for some units [doc]; then the addon cannot tell, and logs it.
    - **Every trade is checked before it is accepted** (owner's call, 2026-12-18). Accept only when all hold:
      the buyer's money (`GetTargetTradeMoney`) is **30 silver or more** (the price is a setting), **none of your
      items or gold** are in your side of the window (`GetTradePlayerItemInfo` empty for every slot,
