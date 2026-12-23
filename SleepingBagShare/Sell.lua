@@ -392,6 +392,24 @@ local function Fill(text)
 	return (text:gsub("{price}", SBS.Money(SBS.Price())):gsub("{spots}", tostring(S.Spots())):gsub("{minutes}", tostring(minutes)))
 end
 
+-- a demon out (a warlock's pet): its own name, else nil
+function S.Demon()
+	if not UnitExists("pet") then return nil end
+	local kind = UnitCreatureType("pet")
+	if not (SBS.Accessible(kind) and kind == (DEMON or "Demon")) then return nil end
+	local name = UnitName("pet")
+	if not SBS.Accessible(name) then return nil end
+	return name
+end
+
+-- the advert, with the demon's backrubs added while a demon is out
+local function Advert(text)
+	local line = Fill(text)
+	local demon = D().demonExtra and S.Demon()
+	if demon then line = line .. " " .. (D().demonText:gsub("{demon}", demon)) end
+	return line
+end
+
 function S.Busy()
 	return S.sharing or next(S.buyers) ~= nil or S.trade ~= nil or S.whisper ~= nil
 end
@@ -451,13 +469,13 @@ function S.NextAction()
 	if d.useYell and t >= S.nextYell then
 		return { label = "yell advert", run = function()
 			S.nextYell = now() + math.max(SBS.MIN_YELL, tonumber(d.yellMinutes) or 5) * 60
-			SBS.Send(Fill(d.yellText), "YELL")
+			SBS.Send(Advert(d.yellText), "YELL")
 		end }
 	end
 	if t >= S.nextSay then
 		return { label = "say advert", run = function()
 			S.nextSay = now() + math.max(SBS.MIN_SAY, tonumber(d.saySeconds) or 60)
-			SBS.Send(Fill(d.sayText), "SAY")
+			SBS.Send(Advert(d.sayText), "SAY")
 		end }
 	end
 	return nil

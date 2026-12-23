@@ -39,9 +39,15 @@ check(lastSent().text:find("30s", 1, true) and lastSent().text:find("4 spots", 1
 local n = #W.sent
 tick()
 check(#W.sent == n, "a third tick sends nothing")
+check(not lastSent().text:find("backrubs"), "no backrubs without a demon")
+W.pet = { name = "Zhaxxor", kind = "Demon" }
 W.run(61)
 tick()
 check(#W.sent == n + 1 and lastSent().type == "SAY", "the say comes again after 60 s")
+check(lastSent().text:find("Free backrubs with bag purchase from Zhaxxor!", 1, true), "a demon out adds its backrubs: " .. lastSent().text)
+W.pet = { name = "Fluffy", kind = "Beast" }
+check(S.Demon() == nil, "a pet that is not a demon adds nothing")
+W.pet = nil
 check(not S.NextAction(), "the yell waits its 5 minutes")
 check(#W.violations == 0, "nothing restricted outside a tick")
 

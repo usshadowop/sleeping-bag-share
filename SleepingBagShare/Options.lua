@@ -29,6 +29,8 @@ O.LIST = {
 	{ header = "Adverts" },
 	{ key = "saySeconds", type = "number", label = "Say every (seconds)", help = "Never less than 30." },
 	{ key = "sayText", type = "text", label = "Say text", help = "{price} becomes the price, {spots} the free spots." },
+	{ key = "demonExtra", type = "check", label = "Demon backrubs", help = "While you have a demon out, the say and yell adverts end with the line below." },
+	{ key = "demonText", type = "text", label = "Demon line", help = "{demon} becomes your demon's name." },
 	{ key = "useYell", type = "check", label = "Yell too", help = "Also yell the advert now and then." },
 	{ key = "yellMinutes", type = "number", label = "Yell every (minutes)", help = "Never less than 2." },
 	{ key = "yellText", type = "text", label = "Yell text", help = "{price} becomes the price, {spots} the free spots." },

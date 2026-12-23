@@ -75,6 +75,8 @@ tick. Invites go out with no tick at all.
      2026-12-18). Both are settings; the addon will not go below 30 s for say or 2 min for yell.
    - Text (setting): `Cozy Sleeping Bag by the fire: +3% XP for 2 hours. 30s. Trade me 30s for an invite. 3 spots left.`
      Saying the price, the buff and the spots left saves whispers.
+   - **Demon backrubs** (owner's call, 2026-12-23): while a demon is out (pet's creature type Demon), each advert ends
+     with "Free backrubs with bag purchase from <demon name>!".
    - The advert becomes "due" on its timer and goes out on the next tick.
 3. **4 buyers at a time** (owner's call, 2026-12-18): you take one of the 5 party spots, so the addon sells at most
    4 seats, and "spots left" in the advert is 5 minus the party size. Party full: stop advertising and cancel new

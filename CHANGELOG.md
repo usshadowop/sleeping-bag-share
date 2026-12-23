@@ -1,8 +1,17 @@
 # Changelog
 
-## 0.4.0 (2026-12-23)
+## 0.5.0 (2026-12-23)
 
 Build: newest on main, https://github.com/usshadowop/sleeping-bag-share/archive/refs/heads/main.zip
+
+- **Demon backrubs:** while you have a demon out, every say and yell advert ends with "Free backrubs with bag
+  purchase from <your demon's name>!". With no demon out (or a pet that is not a demon) it is left off. Settings
+  under Adverts: "Demon backrubs" (on) and "Demon line" ({demon} becomes the name).
+- Not tested in game: the demon is found by your pet's creature type being Demon. Saved settings: two new.
+
+## 0.4.0 (2026-12-23)
+
+Build: https://github.com/usshadowop/sleeping-bag-share/archive/f1f253f.zip
 
 - **Spot counter:** "Spots: N" on the main window with - and + beside it. Each - takes one spot off what the addon
   counts and advertises (down to -4, never under 0 spots), + gives it back. Use it for a friend about to join, or to

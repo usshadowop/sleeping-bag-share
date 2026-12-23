@@ -176,10 +176,13 @@ C_Container = {
 function UnitName(unit)
 	if unit == "player" then return "Jon" end
 	if unit == "NPC" then return W.trade and W.trade.who end
+	if unit == "pet" then return W.pet and W.pet.name end
 	local i = unit:match("^party(%d)$")
 	if i then return W.party[tonumber(i)] end
 end
 function UnitExists(unit) return UnitName(unit) ~= nil end
+DEMON = "Demon"
+function UnitCreatureType(unit) if unit == "pet" and W.pet then return W.pet.kind end end
 function IsInGroup() return #W.party > 0 end
 function GetNumGroupMembers() return #W.party > 0 and (#W.party + 1) or 0 end
 function UnitIsGroupLeader(unit) return unit == "player" end
